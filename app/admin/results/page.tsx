@@ -11,7 +11,7 @@ import { Response } from "@/components/ai-elements/response";
 import { cn } from "@/lib/utils";
 import { getVariant, getAllVariants } from "@/lib/quiz/variants";
 import { isOtherValue, getOtherText } from "@/lib/quiz/otherOption";
-import type { QuestionConfig, YesNoWithFollowUp } from "@/lib/quiz/types";
+import type { QuestionConfig, YesNoWithFollowUp, YesNoWithText } from "@/lib/quiz/types";
 
 // ============================================================================
 // Types
@@ -78,19 +78,25 @@ function formatDate(isoString: string): string {
 // Sub-components
 // ============================================================================
 
-function YesNoIndicator({ value, label }: { value: boolean; label: string }) {
+function YesNoIndicator({
+  value,
+  label,
+}: {
+  value: boolean | "unsure";
+  label: string;
+}) {
+  const display = value === "unsure" ? "Unsure" : value ? "Yes" : "No";
+  const color =
+    value === "unsure"
+      ? "text-amber-600 dark:text-amber-400"
+      : value
+        ? "text-emerald-600 dark:text-emerald-400"
+        : "text-red-500 dark:text-red-400";
   return (
     <div className="flex items-center justify-between py-1.5 border-b border-border/40 last:border-0">
       <span className="text-[13px] text-foreground/80">{label}</span>
-      <span
-        className={cn(
-          "text-[13px] font-semibold tracking-tight",
-          value
-            ? "text-emerald-600 dark:text-emerald-400"
-            : "text-red-500 dark:text-red-400"
-        )}
-      >
-        {value ? "Yes" : "No"}
+      <span className={cn("text-[13px] font-semibold tracking-tight", color)}>
+        {display}
       </span>
     </div>
   );
@@ -131,16 +137,19 @@ function AnswerField({ question, value }: { question: QuestionConfig; value: unk
 
     case "yes_no": {
       if (question.conditionalFollowUp) {
-        // Handle both compound { answer, followUp } and plain boolean (legacy edge case)
-        const compound = typeof value === "boolean"
+        // Handle compound { answer, followUp }, plain boolean (legacy), or
+        // bare "unsure"/boolean from a non-followup answer that was changed
+        const compound = typeof value === "boolean" || value === "unsure"
           ? { answer: value, followUp: [] }
           : (value as YesNoWithFollowUp | undefined);
-        const answered = compound?.answer === true;
+        const a = compound?.answer;
+        const indicatorValue: boolean | "unsure" =
+          a === "unsure" ? "unsure" : a === true;
         const followUp = compound?.followUp ?? [];
         return (
           <div>
-            <YesNoIndicator label={label} value={answered} />
-            {answered && followUp.length > 0 && (
+            <YesNoIndicator label={label} value={indicatorValue} />
+            {a === true && followUp.length > 0 && (
               <div className="flex items-baseline gap-2 pl-2 pb-1">
                 <span className="text-xs text-foreground/50">→</span>
                 <span className="text-xs text-foreground/70">
@@ -154,7 +163,8 @@ function AnswerField({ question, value }: { question: QuestionConfig; value: unk
           </div>
         );
       }
-      return <YesNoIndicator label={label} value={value as boolean} />;
+      const v = value === "unsure" ? "unsure" : (value as boolean);
+      return <YesNoIndicator label={label} value={v} />;
     }
 
     case "multi_select": {
@@ -200,6 +210,26 @@ function AnswerField({ question, value }: { question: QuestionConfig; value: unk
           </p>
         </div>
       );
+
+    case "yes_no_with_text": {
+      const compound = value as YesNoWithText | undefined;
+      const a = compound?.answer;
+      const indicatorValue: boolean | "unsure" =
+        a === "unsure" ? "unsure" : a === true;
+      const text = (compound?.text ?? "").trim();
+      // Text shows on Yes or Unsure (mirror of wizard: hidden only on No)
+      const showText = (a === true || a === "unsure") && text;
+      return (
+        <div>
+          <YesNoIndicator label={label} value={indicatorValue} />
+          {showText && (
+            <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap pl-2 pt-1.5 pb-1">
+              {text}
+            </p>
+          )}
+        </div>
+      );
+    }
   }
 }
 
@@ -229,6 +259,7 @@ function QuizAnswersDisplay({ variant, answers }: { variant: string; answers: Re
   const yesNos = config.questions.filter((q) => q.type === "yes_no");
   const selects = config.questions.filter((q) => q.type === "multi_select" || q.type === "single_select");
   const freeTexts = config.questions.filter((q) => q.type === "free_text");
+  const yesNoTexts = config.questions.filter((q) => q.type === "yes_no_with_text");
 
   // Split yes/no into two columns
   const midpoint = Math.ceil(yesNos.length / 2);
@@ -271,6 +302,15 @@ function QuizAnswersDisplay({ variant, answers }: { variant: string; answers: Re
       {selects.length > 0 && (
         <div className="bg-card/50 dark:bg-card/30 rounded-md px-3 py-0.5 border border-border/40">
           {selects.map((q) => (
+            <AnswerField key={q.id} question={q} value={answers[q.id]} />
+          ))}
+        </div>
+      )}
+
+      {/* Yes/No with text answers (often paragraph follow-ups) */}
+      {yesNoTexts.length > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-1">
+          {yesNoTexts.map((q) => (
             <AnswerField key={q.id} question={q} value={answers[q.id]} />
           ))}
         </div>
@@ -1034,7 +1074,7 @@ export default function AdminResultsPage() {
             )}
           </div>
 
-          {/* Variant filter */}
+          {/* Variant filter — excludes variants with their own dedicated admin */}
           <select
             value={selectedVariant}
             onChange={(e) => setSelectedVariant(e.target.value)}
@@ -1042,12 +1082,20 @@ export default function AdminResultsPage() {
             aria-label="Filter by variant"
           >
             <option value="">All Variants</option>
-            {getAllVariants().map((v) => (
-              <option key={v.slug} value={v.slug}>{v.name}</option>
-            ))}
+            {getAllVariants()
+              .filter((v) => v.slug !== "best-life-care")
+              .map((v) => (
+                <option key={v.slug} value={v.slug}>{v.name}</option>
+              ))}
           </select></>}
 
           <div className="flex items-center gap-2">
+            <a
+              href="/admin/best-life-care"
+              className="text-xs text-muted-foreground hover:text-[var(--quiz-gold-dark)] underline-offset-2 hover:underline"
+            >
+              Best Life Care →
+            </a>
             <Button
               variant="ghost"
               size="sm"
