@@ -72,10 +72,10 @@ export async function generatePdf(htmlContent: string): Promise<Uint8Array> {
       </html>
     `;
 
-    // Set content and wait for all resources to load
-    await page.setContent(fullHtml, {
-      waitUntil: ["load", "networkidle0"],
-    });
+    // Set content, then wait for the web fonts (setContent no longer
+    // accepts networkidle0)
+    await page.setContent(fullHtml, { waitUntil: "load" });
+    await page.evaluate(() => document.fonts.ready);
 
     console.log("[PDF Generator] Generating PDF...");
 

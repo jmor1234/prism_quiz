@@ -28,12 +28,10 @@ export async function searchExa(
       ...(options?.category === null
         ? {}
         : {
-            category: (options?.category ?? "research paper") as
-              | "research paper"
+            category: (options?.category ?? "publication") as
+              | "publication"
               | "company"
               | "news"
-              | "pdf"
-              | "tweet"
               | "personal site"
               | "financial report"
               | "people",

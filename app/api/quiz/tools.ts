@@ -78,7 +78,7 @@ const searchTool = tool({
       const response = await exa.search(query, {
         type: "auto",
         numResults: 3,
-        category: "research paper",
+        category: "publication",
         contents: {
           highlights: {
             maxCharacters: 1250,

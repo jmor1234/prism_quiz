@@ -42,7 +42,7 @@ export const searchTool = tool({
 
     const { results } = await searchExa(query, {
       numResults: 3,
-      category: "research paper",
+      category: "publication",
       includeText,
       excludeText,
     });
