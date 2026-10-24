@@ -1,9 +1,32 @@
-// app/api/report/phase1/pdf/lib/generatePdf.ts
+// lib/pdf/generatePdf.ts
 
 import puppeteer from "puppeteer";
-import puppeteerCore from "puppeteer-core";
+import puppeteerCore, { type Browser } from "puppeteer-core";
 import chromium from "@sparticuz/chromium";
 import { PDF_STYLES } from "./pdfStyles";
+
+/** Launches headless Chromium: the serverless build on Vercel, full
+ *  Puppeteer locally. Shared with the v2 design (./v2/generate.ts). */
+export async function launchBrowser(): Promise<Browser> {
+  console.log("[PDF Generator] Launching browser...");
+
+  if (process.env.VERCEL) {
+    console.log("[PDF Generator] Using serverless Chromium");
+    chromium.setGraphicsMode = false; // Required for serverless environments
+    return puppeteerCore.launch({
+      args: chromium.args,
+      defaultViewport: chromium.defaultViewport,
+      executablePath: await chromium.executablePath(),
+      headless: chromium.headless,
+    });
+  }
+  // Regular Puppeteer with its bundled Chromium for local development
+  console.log("[PDF Generator] Using local Puppeteer");
+  return (await puppeteer.launch({
+    headless: true,
+    args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
+  })) as unknown as Browser;
+}
 
 /**
  * Generate a PDF from HTML content using Puppeteer
@@ -19,36 +42,7 @@ import { PDF_STYLES } from "./pdfStyles";
  * @returns PDF as Uint8Array for response streaming
  */
 export async function generatePdf(htmlContent: string): Promise<Uint8Array> {
-  console.log("[PDF Generator] Launching browser...");
-
-  // Detect Vercel serverless environment
-  const isServerless = !!process.env.VERCEL;
-
-  let browser;
-  if (isServerless) {
-    // Use serverless-optimized Chromium for Vercel
-    console.log("[PDF Generator] Using serverless Chromium");
-    chromium.setGraphicsMode = false; // Required for serverless environments
-    
-    browser = await puppeteerCore.launch({
-      args: chromium.args,
-      defaultViewport: chromium.defaultViewport,
-      executablePath: await chromium.executablePath(),
-      headless: chromium.headless,
-    });
-  } else {
-    // Use regular Puppeteer with bundled Chromium for local development
-    console.log("[PDF Generator] Using local Puppeteer");
-    browser = await puppeteer.launch({
-      headless: true,
-      args: [
-        "--no-sandbox",
-        "--disable-setuid-sandbox",
-        "--disable-dev-shm-usage", // Overcome limited resource problems
-        "--disable-gpu",
-      ],
-    });
-  }
+  const browser = await launchBrowser();
 
   try {
     const page = await browser.newPage();

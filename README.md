@@ -242,7 +242,7 @@ lib/
   quiz/                VariantConfig types, schema builder, formatAnswers, 13 variants
   knowledge/           9 markdown files (bioenergetic framework + deep dives)
   agent/, chat/        Dexie IndexedDB stores
-  pdf/                 Puppeteer pipeline
+  pdf/                 Puppeteer pipeline; v2/ is the user PDF design (from prism_reports)
 
 server/                Storage adapters (Upstash + filesystem fallback)
   quiz*, bestLife*, assessment*, chatSessions

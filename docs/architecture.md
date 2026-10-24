@@ -458,8 +458,8 @@ Backwards compatible: old records missing `name`/`steps` are normalized with emp
 
 Two PDF pipelines, using Puppeteer with serverless-aware Chromium (`@sparticuz/chromium` on Vercel):
 
-- **Quiz User PDF** (`/api/quiz/pdf`): markdown report → HTML (remark/rehype) → cover template → PDF
-- **Admin PDF** (`/api/admin/results/pdf`): variant config → config-driven answer rendering + report + conversation summary (if exists) → admin template → PDF
+- **User PDF** (`/api/quiz/pdf` and `/api/bestlife/pdf`, via `lib/pdf/renderAssessmentPdf.ts`): the v2 design from prism_reports, copied into `lib/pdf/v2/` (10/24). The assessment markdown is converted to the design's blocks, paginated by measuring in Chromium, and printed with IBM Plex fonts embedded (shipped through `outputFileTracingIncludes` in `next.config.ts`). The frame is the assessment's own: a cover with the person's name and the quiz's name, then the content; prism_reports' Read This First and contents pages are dropped. It prints only when every word of the markdown is on the pages (`v2/verbatim.ts`); on any failure the route prints the previous design (`markdownToHtml` + `buildQuizHtml`) instead. Preview a file locally: `npx tsx scripts/render-assessment-pdf.ts <assessment.md> <outDir> [name]`.
+- **Admin PDF** (`/api/admin/results/pdf`, `/api/admin/best-life-harbor/pdf`): variant config → config-driven answer rendering + report + conversation summary (if exists) → admin template → PDF. Internal, so it keeps the previous design.
 
 ---
 

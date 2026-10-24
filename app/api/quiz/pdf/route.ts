@@ -1,9 +1,9 @@
 // app/api/quiz/pdf/route.ts
 
 import { getQuizResult } from "@/server/quizResults";
-import { markdownToHtml } from "@/lib/pdf/markdownToHtml";
-import { generatePdf } from "@/lib/pdf/generatePdf";
-import { buildQuizHtml } from "./lib/quizTemplateBuilder";
+import { getQuizSubmission } from "@/server/quizSubmissions";
+import { getVariant } from "@/lib/quiz/variants";
+import { renderAssessmentPdf } from "@/lib/pdf/renderAssessmentPdf";
 
 /**
  * Quiz PDF Export API Endpoint
@@ -11,11 +11,9 @@ import { buildQuizHtml } from "./lib/quizTemplateBuilder";
  * Converts a stored quiz assessment (markdown) to a branded PDF
  *
  * Flow:
- * 1. Load quiz result markdown from storage by quizId
- * 2. Convert markdown → HTML using unified pipeline
- * 3. Build complete HTML with cover page and content section
- * 4. Generate PDF using Puppeteer
- * 5. Return PDF as downloadable file
+ * 1. Load quiz result markdown (and the submission, for the cover) by quizId
+ * 2. Print it in the v2 design (lib/pdf/renderAssessmentPdf.ts)
+ * 3. Return PDF as downloadable file
  *
  * Request: POST { quizId: string }
  * Response: application/pdf with Content-Disposition header
@@ -41,7 +39,7 @@ export async function POST(req: Request) {
 
     console.log(`\n[Quiz PDF Export] Starting export for quiz: ${quizId}`);
 
-    // 2. Load quiz result from storage
+    // 1. Load quiz result from storage
     const result = await getQuizResult(quizId);
 
     if (!result) {
@@ -57,21 +55,15 @@ export async function POST(req: Request) {
 
     console.log(`[Quiz PDF Export] Result loaded (${result.report.length} chars)`);
 
-    // 3. Convert markdown to HTML
-    console.log("[Quiz PDF Export] Converting markdown to HTML...");
-    const htmlContent = await markdownToHtml(result.report);
-    console.log("[Quiz PDF Export] HTML generated");
+    // 2. Print it, with the person's name and the quiz's name on the cover
+    const submission = await getQuizSubmission(quizId);
+    const pdfBuffer = await renderAssessmentPdf(result.report, {
+      reportDate: result.createdAt.slice(0, 10),
+      clientName: submission?.name,
+      title: (submission && getVariant(submission.variant)?.name) || undefined,
+    });
 
-    // 4. Build complete HTML with cover page
-    console.log("[Quiz PDF Export] Building complete HTML with template...");
-    const fullHtml = await buildQuizHtml(htmlContent);
-    console.log(`[Quiz PDF Export] Complete HTML generated (${fullHtml.length} chars)`);
-
-    // 5. Generate PDF
-    console.log("[Quiz PDF Export] Generating PDF...");
-    const pdfBuffer = await generatePdf(fullHtml);
-
-    // 6. Return PDF as downloadable file
+    // 3. Return PDF as downloadable file
     const filename = `prism-assessment-${quizId.slice(0, 8)}.pdf`;
 
     console.log(`[Quiz PDF Export] Export complete: ${filename} (${pdfBuffer.length} bytes)\n`);

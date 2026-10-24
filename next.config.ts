@@ -1,6 +1,25 @@
 import type { NextConfig } from "next";
 
+// The v2 PDF design (lib/pdf/v2/generate.ts) reads these at run time and
+// embeds them in the print page; Vercel ships only traced files.
+const PDF_V2_FILES = [
+  "./node_modules/@ibm/plex-sans/fonts/complete/woff2/IBMPlexSans-Regular.woff2",
+  "./node_modules/@ibm/plex-sans/fonts/complete/woff2/IBMPlexSans-Medium.woff2",
+  "./node_modules/@ibm/plex-sans/fonts/complete/woff2/IBMPlexSans-SemiBold.woff2",
+  "./node_modules/@ibm/plex-mono/fonts/complete/woff2/IBMPlexMono-Regular.woff2",
+  "./node_modules/@ibm/plex-mono/fonts/complete/woff2/IBMPlexMono-Medium.woff2",
+  "./node_modules/@ibm/plex-mono/fonts/complete/woff2/IBMPlexMono-SemiBold.woff2",
+  "./node_modules/@ibm/plex-serif/fonts/complete/woff2/IBMPlexSerif-Italic.woff2",
+  "./node_modules/@ibm/plex-math/fonts/complete/woff2/IBMPlexMath-Regular.woff2",
+  // Injected into the print page when an assessment has a flowchart.
+  "./node_modules/mermaid/dist/mermaid.min.js",
+];
+
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/api/quiz/pdf": PDF_V2_FILES,
+    "/api/bestlife/pdf": PDF_V2_FILES,
+  },
   experimental: {
     optimizePackageImports: ["lucide-react"],
   },

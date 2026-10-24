@@ -1,13 +1,12 @@
 // app/api/bestlife/pdf/route.ts
 //
-// User-facing PDF export for the best-life-harbor quiz variant. Mirrors
-// /api/quiz/pdf but reads from the isolated bestlife-results storage.
-// Reuses the variant-agnostic buildQuizHtml template.
+// User-facing PDF export for the partner assessment (prism-assessment).
+// Mirrors /api/quiz/pdf but reads from the isolated bestlife-* storage.
 
 import { getBestLifeResult } from "@/server/bestLifeResults";
-import { markdownToHtml } from "@/lib/pdf/markdownToHtml";
-import { generatePdf } from "@/lib/pdf/generatePdf";
-import { buildQuizHtml } from "@/app/api/quiz/pdf/lib/quizTemplateBuilder";
+import { getBestLifeSubmission } from "@/server/bestLifeSubmissions";
+import { getVariant } from "@/lib/quiz/variants";
+import { renderAssessmentPdf } from "@/lib/pdf/renderAssessmentPdf";
 
 export const maxDuration = 60;
 
@@ -35,9 +34,12 @@ export async function POST(req: Request) {
       );
     }
 
-    const htmlContent = await markdownToHtml(result.report);
-    const fullHtml = await buildQuizHtml(htmlContent);
-    const pdfBuffer = await generatePdf(fullHtml);
+    const submission = await getBestLifeSubmission(quizId);
+    const pdfBuffer = await renderAssessmentPdf(result.report, {
+      reportDate: result.createdAt.slice(0, 10),
+      clientName: submission?.name,
+      title: (submission && getVariant(submission.variant)?.name) || undefined,
+    });
 
     const filename = `prism-assessment-${quizId.slice(0, 8)}.pdf`;
 
