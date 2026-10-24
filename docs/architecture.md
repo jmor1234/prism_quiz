@@ -8,7 +8,7 @@ A config-driven health assessment platform with three pillars:
 - **Assessment flow** (`/assessment`) — cold traffic from paid ads, 5-question intake, brief personalized 2-paragraph assessment, direct purchase CTA. Separate Redis database via `UPSTASH_ASSESSMENT_REDIS_REST_URL`.
 - **Partner assessment** (`/quiz/prism-assessment`) — extended 38-question deep health intake with fully isolated storage namespace (`bestlife-*` keys, same Redis instance) and dedicated admin (`/admin/best-life-harbor`). Reuses the same `/api/quiz` route, prompt scaffolding, Exa tools, and 3-tier caching as standard variants — the route branches storage by variant. No chat handoff in v1.
 
-**Stack:** Next.js 15 (App Router), TypeScript, TailwindCSS v4, Framer Motion, Claude Sonnet 5.5 (adaptive thinking, low effort), AI SDK v6, Exa v2 (semantic search), Claude Haiku 5.5 (extraction), Upstash Redis, Puppeteer (PDF), Dexie (IndexedDB)
+**Stack:** Next.js 15 (App Router), TypeScript, TailwindCSS v4, Framer Motion, Claude Sonnet 5.5 (adaptive thinking, medium effort), AI SDK v6, Exa v2 (semantic search), Claude Haiku 5.5 (extraction), Upstash Redis, Puppeteer (PDF), Dexie (IndexedDB)
 
 ---
 
@@ -320,7 +320,7 @@ Single route (`/api/agent`) serves two modes based on whether `quizId` is presen
 **Standalone mode** (`/chat/{threadId}`): Agent starts from zero. Discovery posture. Accessible from quiz index page.
 
 **Shared configuration** (`app/api/agent/route.ts`):
-- Model: Claude Sonnet 5.5 with adaptive thinking, low effort
+- Model: Claude Sonnet 5.5 with adaptive thinking, medium effort (at low it skips the searches)
 - Tools: search + read + extract_findings (Exa v2 backed)
 - Steps: up to 10 (`stopWhen: stepCountIs(10)`)
 - Three-tier prompt caching (tool schemas, stable system prompt, conversation history)

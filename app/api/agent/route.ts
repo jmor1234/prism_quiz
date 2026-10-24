@@ -24,10 +24,11 @@ const cacheManager = new CacheManager();
 const cachedTools = cacheManager.prepareCachedTools(agentTools);
 
 // Opus 4.6 pricing (per token)
-const PRICE_INPUT = 5 / 1_000_000;
-const PRICE_WRITE = 6.25 / 1_000_000;
-const PRICE_READ = 0.5 / 1_000_000;
-const PRICE_OUTPUT = 25 / 1_000_000;
+// Sonnet 5.5 per-token prices (cache write 1.25x input, read 0.1x)
+const PRICE_INPUT = 2 / 1_000_000;
+const PRICE_WRITE = 2.5 / 1_000_000;
+const PRICE_READ = 0.2 / 1_000_000;
+const PRICE_OUTPUT = 10 / 1_000_000;
 
 export async function POST(req: Request) {
   const requestStart = Date.now();
@@ -129,7 +130,7 @@ export async function POST(req: Request) {
     `[${tag}] System messages: ${systemMessages.length}, Model messages: ${modelMessages.length}`
   );
   console.log(
-    `[${tag}] Streaming with Sonnet 5.5 (thinking: adaptive, effort: low, max steps: 10)`
+    `[${tag}] Streaming with Sonnet 5.5 (thinking: adaptive, effort: medium, max steps: 10)`
   );
 
   const stream = createUIMessageStream({
@@ -146,7 +147,8 @@ export async function POST(req: Request) {
           anthropic: {
             // Sonnet 5.5 omits thinking text unless asked; the chat shows it
             thinking: { type: "adaptive", display: "summarized" },
-            effort: "low",
+            // At low, Sonnet 5.5 skips the searches the prompt requires
+            effort: "medium",
             fallbacks: "default",
             contextManagement: {
               edits: [

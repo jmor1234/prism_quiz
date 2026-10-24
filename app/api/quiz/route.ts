@@ -69,10 +69,11 @@ const cacheManager = new CacheManager();
 const cachedTools = cacheManager.prepareCachedTools(quizTools);
 
 // Opus 4.6 pricing (per token)
-const PRICE_INPUT = 5 / 1_000_000;
-const PRICE_WRITE = 6.25 / 1_000_000;
-const PRICE_READ = 0.5 / 1_000_000;
-const PRICE_OUTPUT = 25 / 1_000_000;
+// Sonnet 5.5 per-token prices (cache write 1.25x input, read 0.1x)
+const PRICE_INPUT = 2 / 1_000_000;
+const PRICE_WRITE = 2.5 / 1_000_000;
+const PRICE_READ = 0.2 / 1_000_000;
+const PRICE_OUTPUT = 10 / 1_000_000;
 
 export async function POST(req: Request) {
   // Rate limiting
@@ -257,7 +258,8 @@ export async function POST(req: Request) {
       providerOptions: {
         anthropic: {
           thinking: { type: "adaptive" },
-          effort: "low",
+          // At low, Sonnet 5.5 skips the evidence searches the prompt requires
+          effort: "medium",
           fallbacks: "default",
           contextManagement: {
             edits: [

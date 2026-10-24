@@ -13,10 +13,11 @@ import { z } from "zod";
 export const maxDuration = 60;
 
 // Opus 4.6 pricing (per token)
-const PRICE_INPUT = 5 / 1_000_000;
-const PRICE_WRITE = 6.25 / 1_000_000;
-const PRICE_READ = 0.5 / 1_000_000;
-const PRICE_OUTPUT = 25 / 1_000_000;
+// Sonnet 5.5 per-token prices (cache write 1.25x input, read 0.1x)
+const PRICE_INPUT = 2 / 1_000_000;
+const PRICE_WRITE = 2.5 / 1_000_000;
+const PRICE_READ = 0.2 / 1_000_000;
+const PRICE_OUTPUT = 10 / 1_000_000;
 
 const inputSchema = z.object({
   name: z.string().max(100).optional(),

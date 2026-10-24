@@ -98,7 +98,7 @@ Both modes give the agent a deliberate dual job: **bioenergetic expert who expla
 
 ### Model
 
-Claude Sonnet 5.5 with adaptive thinking (low effort), via [AI SDK v6](https://sdk.vercel.ai/) (`@ai-sdk/anthropic`). Sonnet over Opus for cost/latency at this scale; over Haiku because the reasoning depth required (causal-chain bioenergetic interpretation, cross-system pattern recognition) exceeds what a smaller model handles reliably. Low-effort adaptive thinking is the deliberate trade: interleaved reasoning makes evidence-gathering coherent, but high-effort thinking pushes latency past the user's patience window. Same model across quiz, agent, and assessment.
+Claude Sonnet 5.5 with adaptive thinking (medium effort for the quiz and chat), via [AI SDK v6](https://sdk.vercel.ai/) (`@ai-sdk/anthropic`). Sonnet over Opus for cost/latency at this scale; over Haiku because the reasoning depth required (causal-chain bioenergetic interpretation, cross-system pattern recognition) exceeds what a smaller model handles reliably. Medium effort is the deliberate trade: at low, Sonnet 5.5 skips the evidence searches the prompts require; higher effort pushes latency past the user's patience window. Same model across quiz, agent, and assessment.
 
 ### Prompt structure
 
