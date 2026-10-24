@@ -238,7 +238,7 @@ export async function POST(req: Request) {
 
     // System prompt is stable per variant (knowledge files + instructions) — cache it
     const result = await generateText({
-      model: anthropic("claude-sonnet-4-6"),
+      model: anthropic("claude-sonnet-5-5"),
       messages: [
         {
           role: "system" as const,
@@ -258,6 +258,7 @@ export async function POST(req: Request) {
         anthropic: {
           thinking: { type: "adaptive" },
           effort: "low",
+          fallbacks: "default",
           contextManagement: {
             edits: [
               {

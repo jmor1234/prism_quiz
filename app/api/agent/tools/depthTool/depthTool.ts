@@ -33,7 +33,7 @@ export const extractFindingsTool = tool({
     }
 
     // getContents already reports its own failures via the Exa client. The
-    // Gemini extraction is a separate dependency with its own failure modes,
+    // Haiku extraction is a separate call with its own failure modes,
     // so it needs its own.
     const fullText = await getContents(url);
     const extraction = await reportFailure("Depth Extract", domain || url, () =>

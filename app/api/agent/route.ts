@@ -129,13 +129,13 @@ export async function POST(req: Request) {
     `[${tag}] System messages: ${systemMessages.length}, Model messages: ${modelMessages.length}`
   );
   console.log(
-    `[${tag}] Streaming with Opus 4.6 (thinking: adaptive, effort: low, max steps: 10)`
+    `[${tag}] Streaming with Sonnet 5.5 (thinking: adaptive, effort: low, max steps: 10)`
   );
 
   const stream = createUIMessageStream({
     execute: async ({ writer }) => {
       const result = streamText({
-        model: anthropic("claude-sonnet-4-6"),
+        model: anthropic("claude-sonnet-5-5"),
         messages: initialMessages,
         tools: cachedTools,
         stopWhen: stepCountIs(10),
@@ -144,8 +144,10 @@ export async function POST(req: Request) {
         }),
         providerOptions: {
           anthropic: {
-            thinking: { type: "adaptive" },
+            // Sonnet 5.5 omits thinking text unless asked; the chat shows it
+            thinking: { type: "adaptive", display: "summarized" },
             effort: "low",
+            fallbacks: "default",
             contextManagement: {
               edits: [
                 {

@@ -8,7 +8,7 @@ A config-driven health assessment platform with three pillars:
 - **Assessment flow** (`/assessment`) — cold traffic from paid ads, 5-question intake, brief personalized 2-paragraph assessment, direct purchase CTA. Separate Redis database via `UPSTASH_ASSESSMENT_REDIS_REST_URL`.
 - **Partner assessment** (`/quiz/prism-assessment`) — extended 38-question deep health intake with fully isolated storage namespace (`bestlife-*` keys, same Redis instance) and dedicated admin (`/admin/best-life-harbor`). Reuses the same `/api/quiz` route, prompt scaffolding, Exa tools, and 3-tier caching as standard variants — the route branches storage by variant. No chat handoff in v1.
 
-**Stack:** Next.js 15 (App Router), TypeScript, TailwindCSS v4, Framer Motion, Claude Sonnet 4.6 (adaptive thinking, low effort), AI SDK v6, Exa v2 (semantic search), Gemini Flash (extraction), Upstash Redis, Puppeteer (PDF), Dexie (IndexedDB)
+**Stack:** Next.js 15 (App Router), TypeScript, TailwindCSS v4, Framer Motion, Claude Sonnet 5.5 (adaptive thinking, low effort), AI SDK v6, Exa v2 (semantic search), Claude Haiku 5.5 (extraction), Upstash Redis, Puppeteer (PDF), Dexie (IndexedDB)
 
 ---
 
@@ -37,7 +37,7 @@ POST /api/quiz { variant, answers, [submissionId for retry] }
     ├─► Validate against dynamic Zod schema (built from config)
     ├─► Save submission to Redis/filesystem
     ├─► Build system prompt (knowledge + instructions) + user message (answers)
-    ├─► Call Claude Sonnet 4.6 with evidence tools (search + read)
+    ├─► Call Claude Sonnet 5.5 with evidence tools (search + read)
     │     └─► Agent searches Exa for research, optionally reads sources
     │         └─► Up to 10 agentic steps (tool calls + final generation)
     └─► Return { id, report }
@@ -57,7 +57,7 @@ POST /api/quiz { variant, answers, [submissionId for retry] }
             │
             ▼
     Multi-turn streaming agent conversation
-    (Sonnet 4.6, Exa tools, evidence-based)
+    (Sonnet 5.5, Exa tools, evidence-based)
             │
             ▼
     Conversation saved to IndexedDB + server
@@ -87,7 +87,7 @@ POST /api/assessment/generate { steps }
     │
     ├─► Validate input
     ├─► Build system prompt (3 knowledge files + task instructions)
-    ├─► Call Claude Sonnet 4.6 (single-turn, no tools, no thinking)
+    ├─► Call Claude Sonnet 5.5 (single-turn, no tools, no thinking)
     ├─► Save result to Redis/filesystem
     └─► Return { id, report }
             │
@@ -237,10 +237,10 @@ POST /api/bestlife/engagement             Engagement tracking [prism-assessment]
                                           (parallel routes exist because /api/quiz/{result,pdf,engagement}
                                           only receive quizId — they can't know which keyspace to read)
 
-POST /api/assessment/generate             Assessment generation (Sonnet 4.6, single-turn, no tools, cached)
+POST /api/assessment/generate             Assessment generation (Sonnet 5.5, single-turn, no tools, cached)
 POST /api/assessment/engagement           Assessment engagement tracking (booking clicks)
 
-POST /api/agent                           Streaming agent conversation (Sonnet 4.6, dual-mode: quiz/standalone)
+POST /api/agent                           Streaming agent conversation (Sonnet 5.5, dual-mode: quiz/standalone)
 
 POST /api/chat/engagement                 Standalone chat tracking (events + conversations)
 
@@ -248,13 +248,13 @@ GET  /api/admin/results                   Paginated quiz submissions + engagemen
                                           Defensively excludes prism-assessment from listings;
                                           frontend dropdown filters by VariantConfig.hidden
 POST /api/admin/results/pdf               Admin PDF export (standard storage)
-POST /api/admin/results/summary           AI conversation summary (Sonnet 4.6) [standard]
+POST /api/admin/results/summary           AI conversation summary (Sonnet 5.5) [standard]
 GET  /api/admin/assessments               Paginated assessment submissions + engagement (password-protected)
 GET  /api/admin/best-life-harbor            Paginated prism-assessment submissions + engagement
 POST /api/admin/best-life-harbor/pdf        Admin PDF export (prism-assessment storage)
 POST /api/admin/best-life-harbor/summary    AI conversation summary [prism-assessment, parity for future use]
 GET  /api/admin/chats                     Standalone chat sessions (password-protected)
-POST /api/admin/chats/summary             Generate standalone chat summary (Sonnet 4.6)
+POST /api/admin/chats/summary             Generate standalone chat summary (Sonnet 5.5)
 ```
 
 ### Prompt Architecture
@@ -290,7 +290,7 @@ The `promptOverlay` steers interpretation toward condition-specific mechanisms. 
 
 Single agent, single-turn generation (`app/api/assessment/generate/prompt.ts`):
 
-- Model: Claude Sonnet 4.6 via `generateText` (no tools, no thinking, no multi-step)
+- Model: Claude Sonnet 5.5 via `generateText` (no tools, no thinking, no multi-step)
 - Knowledge: 3 files -- `knowledge.md` (bioenergetic framework), `metabolism_deep_dive.md` (energy metabolism reasoning), `gut_deep_dive.md` (gut health reasoning). No process details — the landing page handles that.
 - Task: 2 paragraphs + closing sentence (conversion-focused, not educational)
   - P1: Connect symptoms through bioenergetic lens, then land on the daily life toll and trajectory — make them feel it
@@ -320,7 +320,7 @@ Single route (`/api/agent`) serves two modes based on whether `quizId` is presen
 **Standalone mode** (`/chat/{threadId}`): Agent starts from zero. Discovery posture. Accessible from quiz index page.
 
 **Shared configuration** (`app/api/agent/route.ts`):
-- Model: Claude Sonnet 4.6 with adaptive thinking, low effort
+- Model: Claude Sonnet 5.5 with adaptive thinking, low effort
 - Tools: search + read + extract_findings (Exa v2 backed)
 - Steps: up to 10 (`stopWhen: stepCountIs(10)`)
 - Three-tier prompt caching (tool schemas, stable system prompt, conversation history)
@@ -332,7 +332,7 @@ Single route (`/api/agent`) serves two modes based on whether `quizId` is presen
 ```
 ├── search           Exa semantic search, 3 results, category: research paper
 ├── read             Exa focused highlights from known URL
-└── extract_findings Exa full text → Gemini Flash structured extraction (depth tool)
+└── extract_findings Exa full text → Haiku 5.5 structured extraction (depth tool)
 ```
 
 **Agent prompt** (`app/api/agent/systemPrompt.ts`):
@@ -365,7 +365,7 @@ Three parallel tracking systems:
 
 Both store conversation transcripts server-side (serialized user/assistant text only).
 
-**On-demand AI summaries** via admin button — Sonnet 4.6 generates concise prose. Quiz summaries include full quiz context; chat summaries are conversation-only.
+**On-demand AI summaries** via admin button — Sonnet 5.5 generates concise prose. Quiz summaries include full quiz context; chat summaries are conversation-only.
 
 **Client:** `lib/tracking.ts` — fire-and-forget with `keepalive: true`. Separate functions for quiz (`trackEvent`, `saveConversationRemote`) and chat (`trackChatEvent`, `saveChatConversationRemote`).
 
@@ -580,7 +580,7 @@ app/
     ├── assessment/
     │   ├── types.ts                    Shared IntakeStep type
     │   ├── generate/
-    │   │   ├── route.ts                Assessment generation (Sonnet 4.6, single-turn, no tools, cached)
+    │   │   ├── route.ts                Assessment generation (Sonnet 5.5, single-turn, no tools, cached)
     │   │   └── prompt.ts               Assessment prompt + 3 knowledge file loader
     │   └── engagement/
     │       └── route.ts                Assessment engagement tracking endpoint
@@ -591,14 +591,14 @@ app/
     ├── chat/
     │   └── engagement/route.ts         Standalone chat tracking endpoint
     ├── agent/
-    │   ├── route.ts                    Streaming agent (Sonnet 4.6, dual-mode, caching, logging)
+    │   ├── route.ts                    Streaming agent (Sonnet 5.5, dual-mode, caching, logging)
     │   ├── systemPrompt.ts             Shared sections + dual prompt builders
     │   ├── tools/
     │   │   ├── index.ts                Exports agentTools
     │   │   ├── searchTool.ts           Exa semantic search
     │   │   ├── readTool.ts             Exa focused highlights
     │   │   ├── exaSearch/              Shared Exa v2 client + rate limiter
-    │   │   └── depthTool/              Full text → Gemini Flash extraction
+    │   │   └── depthTool/              Full text → Haiku 5.5 extraction
     │   └── lib/
     │       ├── cacheManager.ts         Three-tier prompt caching
     │       ├── rateLimit.ts            IP-based rate limiting
@@ -608,7 +608,7 @@ app/
     └── admin/
         ├── results/
         │   ├── route.ts                Admin quiz results listing (+ engagement join)
-        │   ├── summary/route.ts        AI quiz conversation summary (Sonnet 4.6)
+        │   ├── summary/route.ts        AI quiz conversation summary (Sonnet 5.5)
         │   └── pdf/
         │       ├── route.ts            Admin PDF export
         │       └── lib/adminPdfTemplate.ts
@@ -620,7 +620,7 @@ app/
         │   └── pdf/route.ts            Admin PDF export (reuses shared adminPdfTemplate)
         └── chats/
             ├── route.ts                Admin standalone chat sessions listing
-            └── summary/route.ts        AI standalone chat summary (Sonnet 4.6)
+            └── summary/route.ts        AI standalone chat summary (Sonnet 5.5)
 
 components/
 ├── quiz/

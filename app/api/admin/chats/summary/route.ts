@@ -46,7 +46,8 @@ export async function POST(request: NextRequest) {
       .join("\n\n");
 
     const { text: summary } = await generateText({
-      model: anthropic("claude-sonnet-4-6"),
+      model: anthropic("claude-sonnet-5-5"),
+      providerOptions: { anthropic: { effort: "low" } },
       system: `You are an internal analyst for Prism Health, a bioenergetic health practice focused on cellular energy production and metabolic function. Prism helps people resolve health issues and optimize performance through a data-driven, root-cause approach. You are summarizing a standalone conversation (no quiz was taken) for the admin team.
 
 Context: This person interacted directly with Prism's AI health agent without taking a quiz first. They likely found Prism through social media content. The agent's purpose was to understand their health situation from scratch, provide valuable research-backed insights through a bioenergetic lens, and build enough understanding that booking a consultation feels like the natural next step. Prism's consultation is a free intro call that leads into a team-based, data-driven process involving comprehensive questionnaires, physiological measurements, and expert review.

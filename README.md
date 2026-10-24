@@ -66,7 +66,7 @@ Walking the warm-audience path end-to-end:
 
 1. **Land** on `/quiz/{variant}` ([`app/quiz/[variant]/page.tsx`](./app/quiz/[variant]/page.tsx)). Server component resolves the `VariantConfig` from the registry ([`lib/quiz/variants/`](./lib/quiz/variants/)) and renders the wizard.
 2. **Wizard** ([`components/quiz/quiz-wizard.tsx`](./components/quiz/quiz-wizard.tsx)) walks the user through one question per screen. Step transitions use `react-transition-group` + CSS, deliberately not Framer Motion on the hot path (see [`docs/animation-gpu-pitfalls.md`](./docs/animation-gpu-pitfalls.md) for why). State persists to variant-scoped `localStorage` for resume-on-refresh.
-3. **Submit** posts `{ variant, answers }` to [`app/api/quiz/route.ts`](./app/api/quiz/route.ts). The route picks the storage namespace via `getStorage(variant)`, validates against a Zod schema generated from the config, saves the submission, then calls Claude Sonnet 4.6 with the Exa search/read tools.
+3. **Submit** posts `{ variant, answers }` to [`app/api/quiz/route.ts`](./app/api/quiz/route.ts). The route picks the storage namespace via `getStorage(variant)`, validates against a Zod schema generated from the config, saves the submission, then calls Claude Sonnet 5.5 with the Exa search/read tools.
 4. **Generate.** The agent freely interleaves search → read → reasoning → search again, capped at 10 steps, before writing the final assessment with inline citations woven into prose.
 5. **Result** renders in [`components/quiz/quiz-result.tsx`](./components/quiz/quiz-result.tsx). Three CTAs: book a free call (gold, primary), continue the conversation with the chat agent, or download a PDF. Each fires its own engagement event (`booking_click`, `agent_opened`, `pdf_download`).
 6. **(Optional) Continue.** Standard variants link to `/explore/{quizId}` ([`app/explore/[quizId]/agent-page.tsx`](./app/explore/[quizId]/agent-page.tsx)), a streaming agent conversation that already knows the user from their quiz answers and assessment. The agent auto-fires a hidden first message so it opens warmly. The partner assessment doesn't expose this in v1.
@@ -86,7 +86,7 @@ flowchart TD
     A[POST /api/agent] --> B{quizId<br/>in body?}
     B -->|yes| C["buildAgentPrompt()<br/><br/>injects variant + name<br/>+ answers + assessment"]
     B -->|no| D["buildStandalonePrompt()<br/><br/>cold start, no context"]
-    C --> E["Shared agent runtime<br/><br/>Sonnet 4.6 + Exa tools<br/>+ 3-tier caching<br/>+ context-mgmt edits<br/>+ rate limit / retry"]
+    C --> E["Shared agent runtime<br/><br/>Sonnet 5.5 + Exa tools<br/>+ 3-tier caching<br/>+ context-mgmt edits<br/>+ rate limit / retry"]
     D --> E
     E --> F[Streaming response]
     F --> G["/explore/{quizId}<br/>deepening posture<br/>auto-fires hidden first msg"]
@@ -98,7 +98,7 @@ Both modes give the agent a deliberate dual job: **bioenergetic expert who expla
 
 ### Model
 
-Claude Sonnet 4.6 with adaptive thinking (low effort), via [AI SDK v6](https://sdk.vercel.ai/) (`@ai-sdk/anthropic`). Sonnet over Opus for cost/latency at this scale; over Haiku because the reasoning depth required (causal-chain bioenergetic interpretation, cross-system pattern recognition) exceeds what a smaller model handles reliably. Low-effort adaptive thinking is the deliberate trade: interleaved reasoning makes evidence-gathering coherent, but high-effort thinking pushes latency past the user's patience window. Same model across quiz, agent, and assessment.
+Claude Sonnet 5.5 with adaptive thinking (low effort), via [AI SDK v6](https://sdk.vercel.ai/) (`@ai-sdk/anthropic`). Sonnet over Opus for cost/latency at this scale; over Haiku because the reasoning depth required (causal-chain bioenergetic interpretation, cross-system pattern recognition) exceeds what a smaller model handles reliably. Low-effort adaptive thinking is the deliberate trade: interleaved reasoning makes evidence-gathering coherent, but high-effort thinking pushes latency past the user's patience window. Same model across quiz, agent, and assessment.
 
 ### Prompt structure
 
@@ -140,7 +140,7 @@ flowchart LR
     A[Agent needs<br/>evidence] --> B["search<br/><br/>3 semantic results<br/>+ highlights<br/>category=research paper"]
     B --> C{What now?}
     C -->|Promising hit,<br/>want depth| D["read<br/><br/>focused excerpts<br/>from one URL"]
-    C -->|Single key paper<br/>worth deep dive| E["extract_findings<br/><br/>full text +<br/>Gemini Flash<br/>structured schema"]
+    C -->|Single key paper<br/>worth deep dive| E["extract_findings<br/><br/>full text +<br/>Haiku 5.5<br/>structured schema"]
     C -->|Need different angle| F[search again<br/>different query]
     D --> G[Reason + cite<br/>inline markdown]
     E --> G
@@ -154,7 +154,7 @@ The same tool layer is shared between the quiz route (single-shot generation) an
 
 - **`search`** ([`searchTool.ts`](./app/api/agent/tools/searchTool.ts)) — semantic search returning 3 results with highlights. `category: "research paper"` narrows to peer-reviewed sources. The agent's first move when it needs evidence.
 - **`read`** ([`readTool.ts`](./app/api/agent/tools/readTool.ts)) — query-filtered focused excerpts from a known URL. The follow-up move when a search hit looks promising and the agent wants more depth without pulling a whole page into context.
-- **`extract_findings`** ([`depthTool/depthTool.ts`](./app/api/agent/tools/depthTool/depthTool.ts)) — agent-only. Exa full-text retrieval piped into Gemini Flash structured extraction (`gemini-3-flash-preview`), returning a clean schema of findings rather than raw prose for the agent to re-summarize.
+- **`extract_findings`** ([`depthTool/depthTool.ts`](./app/api/agent/tools/depthTool/depthTool.ts)) — agent-only. Exa full-text retrieval piped into Claude Haiku 5.5 structured extraction (`claude-haiku-5-5`), returning a clean schema of findings rather than raw prose for the agent to re-summarize.
 
 That progression (broad semantic scan → focused read → structured deep extraction) mirrors how a human researcher actually works: scan widely, read what looks relevant, extract from the one source that matters. Exa supports the whole gradient cleanly with consistent primitives, so the agent moves between modes within its 10-step budget without my code having to glue together separate retrieval systems.
 
@@ -215,7 +215,7 @@ Old slugs stay resolvable through `SLUG_ALIASES` in [`lib/quiz/variants/index.ts
 
 ## Stack
 
-Next.js 15 (App Router, Turbopack) · React 19 · TypeScript · Tailwind v4 · AI SDK v6 (Anthropic) · `exa-js` v2 · `@ai-sdk/google` (Gemini Flash for extraction) · Upstash Redis · Puppeteer + `@sparticuz/chromium` (PDF) · Dexie (IndexedDB) · `react-transition-group` + Framer Motion · Zod 4 · Radix UI primitives.
+Next.js 15 (App Router, Turbopack) · React 19 · TypeScript · Tailwind v4 · AI SDK v6 (Anthropic) · `exa-js` v2 · Upstash Redis · Puppeteer + `@sparticuz/chromium` (PDF) · Dexie (IndexedDB) · `react-transition-group` + Framer Motion · Zod 4 · Radix UI primitives.
 
 ---
 

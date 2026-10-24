@@ -36,7 +36,7 @@ app/api/agent/
 │   │   ├── depthTool.ts             # Tool 3: full-text + nested extraction
 │   │   ├── types.ts                 # Finding / ExtractionOutput shapes
 │   │   └── extraction/
-│   │       ├── agent.ts             # Nested Gemini call
+│   │       ├── agent.ts             # Nested Haiku call
 │   │       ├── schema.ts            # Zod schema for structured output
 │   │       └── prompt.ts            # Extraction instructions
 │   └── exaSearch/
@@ -171,7 +171,7 @@ This is the most portable idea in the whole system.
 export async function extractFromDocument(fullText, objective, currentDate) {
   return withRetry(async (signal) => {
     const { object } = await generateObject({
-      model: google("gemini-3-flash-preview"),   // cheap, fast, structured
+      model: anthropic("claude-haiku-5-5"),   // cheap, fast, structured
       schema: extractionSchema,
       prompt: getExtractionPrompt(fullText, objective, currentDate),
       abortSignal: signal,
@@ -184,7 +184,7 @@ export async function extractFromDocument(fullText, objective, currentDate) {
 **Why delegate to a second model?**
 
 - A full document can be 400k characters. Dumping that into the primary agent's context is wasteful — most of it is noise relative to the objective.
-- A cheaper model (Gemini Flash here; could be Haiku, GPT-4.1-mini, whatever) can read the full text and return a structured summary for a fraction of the cost.
+- A cheaper model (Haiku 5.5 here) can read the full text and return a structured summary for a fraction of the cost.
 - The primary agent receives **only the findings** — `{ insight, evidence }[]` plus a short summary. Tight, citable, pre-filtered.
 - This is a **specialization boundary**: primary agent = reasoning, sub-agent = extraction. Each gets a model/prompt tuned for its job.
 
@@ -331,7 +331,7 @@ import { agentTools } from "./tools";
 const cachedTools = cacheManager.prepareCachedTools(agentTools);
 
 const result = streamText({
-  model: anthropic("claude-sonnet-4-6"),
+  model: anthropic("claude-sonnet-5-5"),
   messages: initialMessages,
   tools: cachedTools,
   stopWhen: stepCountIs(10),               // max 10 tool-use steps
@@ -416,7 +416,7 @@ A handful of things that aren't in the code but the code depends on.
 
 4. **Don't retry 4xx.** If you take one thing from `llmRetry.ts`, take the status-code classifier. Retrying a malformed request just burns latency.
 
-5. **Nested sub-agents are a cost lever, not an architectural flex.** The only reason to delegate to Gemini Flash (or any cheaper model) is that the primary model doesn't need to see the raw content — just the structured output. If you'd need to send the full text to the primary anyway, skip the nested call.
+5. **Nested sub-agents are a cost lever, not an architectural flex.** The only reason to delegate to Haiku (or any cheaper model) is that the primary model doesn't need to see the raw content — just the structured output. If you'd need to send the full text to the primary anyway, skip the nested call.
 
 6. **Separate dispatch from execution in your rate limiter.** Serializing full requests is a latency tax. Serializing only the *start time* gives you the rate cap without the queue.
 

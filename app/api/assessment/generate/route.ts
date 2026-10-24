@@ -104,7 +104,7 @@ export async function POST(req: Request) {
     const genStart = Date.now();
 
     const result = await generateText({
-      model: anthropic("claude-sonnet-4-6"),
+      model: anthropic("claude-sonnet-5-5"),
       messages: [
         {
           role: "system" as const,
@@ -115,6 +115,9 @@ export async function POST(req: Request) {
         },
         { role: "user" as const, content: userMessage },
       ],
+      providerOptions: {
+        anthropic: { thinking: { type: "between_tools" }, fallbacks: "default" },
+      },
     });
 
     const genMs = Date.now() - genStart;
