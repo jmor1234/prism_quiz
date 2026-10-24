@@ -100,6 +100,8 @@ Both modes give the agent a deliberate dual job: **bioenergetic expert who expla
 
 Claude Sonnet 5.5 with adaptive thinking (medium effort for the quiz and chat), via [AI SDK v6](https://sdk.vercel.ai/) (`@ai-sdk/anthropic`). Sonnet over Opus for cost/latency at this scale; over Haiku because the reasoning depth required (causal-chain bioenergetic interpretation, cross-system pattern recognition) exceeds what a smaller model handles reliably. Medium effort is the deliberate trade: at low, Sonnet 5.5 skips the evidence searches the prompts require; higher effort pushes latency past the user's patience window. Same model across quiz, agent, and assessment.
 
+Sonnet 5.5 also reads a soft "use your tools" as optional, so the quiz prompt's Evidence section asks for searches before writing (10/24: 3 to 4 searches and 5 to 7 citations per assessment, about 20s). To check a prompt change against a real saved submission without saving anything: `npx tsx --env-file=.env.prod.local scripts/try-quiz-prompt.ts <submissionId>` (pull the env with `vercel env pull --environment production .env.prod.local`).
+
 ### Prompt structure
 
 The system message (~21K tokens for the full agent prompt) carries knowledge + instructions. The user message carries either the formatted quiz answers (quiz route) or the live chat turns (agent route, where quiz context lands in a *dynamic* system segment alongside the cached *stable* one, so caching survives per-user data). Knowledge is split into two deliberate tiers:
