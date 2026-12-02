@@ -8,16 +8,10 @@ import {
   getAssessmentResult,
 } from "@/server/assessmentResults";
 import { requestRateLimiter, extractIp } from "@/app/api/agent/lib/rateLimit";
+import { logCacheAndCost } from "@/app/api/agent/lib/usageLog";
 import { z } from "zod";
 
 export const maxDuration = 60;
-
-// Opus 4.6 pricing (per token)
-// Sonnet 5.5 per-token prices (cache write 1.25x input, read 0.1x)
-const PRICE_INPUT = 2 / 1_000_000;
-const PRICE_WRITE = 2.5 / 1_000_000;
-const PRICE_READ = 0.2 / 1_000_000;
-const PRICE_OUTPUT = 10 / 1_000_000;
 
 const inputSchema = z.object({
   name: z.string().max(100).optional(),
@@ -129,31 +123,7 @@ export async function POST(req: Request) {
       `[Assessment] Tokens: in: ${result.usage.inputTokens} · out: ${result.usage.outputTokens}`
     );
 
-    // Cache & cost breakdown
-    const d = result.usage.inputTokenDetails;
-    const cacheRead = d.cacheReadTokens ?? 0;
-    const cacheWrite = d.cacheWriteTokens ?? 0;
-    const noCache = d.noCacheTokens ?? 0;
-    const totalInput = result.usage.inputTokens ?? 0;
-    const totalOutput = result.usage.outputTokens ?? 0;
-    const hitRate =
-      totalInput > 0 ? ((cacheRead / totalInput) * 100).toFixed(1) : "0.0";
-
-    const costRead = cacheRead * PRICE_READ;
-    const costWrite = cacheWrite * PRICE_WRITE;
-    const costNoCache = noCache * PRICE_INPUT;
-    const costOutput = totalOutput * PRICE_OUTPUT;
-    const costTotal = costRead + costWrite + costNoCache + costOutput;
-    const costBaseline =
-      totalInput * PRICE_INPUT + totalOutput * PRICE_OUTPUT;
-    const savings = costBaseline - costTotal;
-
-    console.log(
-      `[Assessment] Cache: read: ${cacheRead} · write: ${cacheWrite} · uncached: ${noCache} · hit: ${hitRate}%`
-    );
-    console.log(
-      `[Assessment] Cost: in: $${(costRead + costWrite + costNoCache).toFixed(4)} · out: $${costOutput.toFixed(4)} · total: $${costTotal.toFixed(4)} · saved: $${savings.toFixed(4)}`
-    );
+    logCacheAndCost("Assessment", result.usage);
 
     // Save result
     await saveAssessmentResult({

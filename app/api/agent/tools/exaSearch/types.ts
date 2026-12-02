@@ -14,9 +14,5 @@ export interface ExaSearchResponse {
 }
 
 export interface SearchOptions {
-  includeText?: string;
-  excludeText?: string;
   numResults?: number;
-  /** null = no category filter, undefined = default 'publication' (scholarly papers) */
-  category?: string | null;
 }

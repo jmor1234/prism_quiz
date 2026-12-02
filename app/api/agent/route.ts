@@ -12,6 +12,7 @@ import {
 import { agentTools } from "./tools";
 import { buildAgentPrompt, buildStandalonePrompt } from "./systemPrompt";
 import { CacheManager } from "./lib/cacheManager";
+import { logCacheAndCost } from "./lib/usageLog";
 import { requestRateLimiter, extractIp } from "./lib/rateLimit";
 import { validateInput } from "./lib/inputValidation";
 import { getQuizSubmission } from "@/server/quizSubmissions";
@@ -22,13 +23,6 @@ export const maxDuration = 300;
 
 const cacheManager = new CacheManager();
 const cachedTools = cacheManager.prepareCachedTools(agentTools);
-
-// Opus 4.6 pricing (per token)
-// Sonnet 5.5 per-token prices (cache write 1.25x input, read 0.1x)
-const PRICE_INPUT = 2 / 1_000_000;
-const PRICE_WRITE = 2.5 / 1_000_000;
-const PRICE_READ = 0.2 / 1_000_000;
-const PRICE_OUTPUT = 10 / 1_000_000;
 
 export async function POST(req: Request) {
   const requestStart = Date.now();
@@ -206,33 +200,7 @@ export async function POST(req: Request) {
             `[Agent] Tokens: in: ${totalUsage.inputTokens} · out: ${totalUsage.outputTokens} · context: ${usage.inputTokens} · ${(genMs / 1000).toFixed(1)}s`
           );
 
-          // Cache performance
-          const d = totalUsage.inputTokenDetails;
-          const cacheRead = d.cacheReadTokens ?? 0;
-          const cacheWrite = d.cacheWriteTokens ?? 0;
-          const noCache = d.noCacheTokens ?? 0;
-          const totalInput = totalUsage.inputTokens ?? 0;
-          const totalOutput = totalUsage.outputTokens ?? 0;
-          const hitRate =
-            totalInput > 0
-              ? ((cacheRead / totalInput) * 100).toFixed(1)
-              : "0.0";
-
-          const costRead = cacheRead * PRICE_READ;
-          const costWrite = cacheWrite * PRICE_WRITE;
-          const costNoCache = noCache * PRICE_INPUT;
-          const costOutput = totalOutput * PRICE_OUTPUT;
-          const costTotal = costRead + costWrite + costNoCache + costOutput;
-          const costBaseline =
-            totalInput * PRICE_INPUT + totalOutput * PRICE_OUTPUT;
-          const savings = costBaseline - costTotal;
-
-          console.log(
-            `[Agent] Cache: read: ${cacheRead} · write: ${cacheWrite} · uncached: ${noCache} · hit: ${hitRate}%`
-          );
-          console.log(
-            `[Agent] Cost: in: ${(costRead + costWrite + costNoCache).toFixed(4)} · out: ${costOutput.toFixed(4)} · total: ${costTotal.toFixed(4)} · saved: ${savings.toFixed(4)}`
-          );
+          logCacheAndCost("Agent", totalUsage);
 
           // Context management events
           for (const step of steps) {
