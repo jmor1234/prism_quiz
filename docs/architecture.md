@@ -8,7 +8,7 @@ A config-driven health assessment platform with three pillars:
 - **Assessment flow** (`/assessment`) — cold traffic from paid ads, 5-question intake, brief personalized 2-paragraph assessment, direct purchase CTA. Separate Redis database via `UPSTASH_ASSESSMENT_REDIS_REST_URL`.
 - **Partner assessment** (`/quiz/prism-assessment`) — extended 38-question deep health intake with fully isolated storage namespace (`bestlife-*` keys, same Redis instance) and dedicated admin (`/admin/best-life-harbor`). Reuses the same `/api/quiz` route, prompt scaffolding, Exa tools, and 3-tier caching as standard variants — the route branches storage by variant. No chat handoff in v1.
 
-**Stack:** Next.js 15 (App Router), TypeScript, TailwindCSS v4, Framer Motion, Claude Sonnet 5.5 (adaptive thinking, medium effort), AI SDK v6, Exa v2 (semantic search), Claude Haiku 5.5 (extraction), Upstash Redis, Puppeteer (PDF), Dexie (IndexedDB)
+**Stack:** Next.js 15 (App Router), TypeScript, TailwindCSS v4, Framer Motion, Claude Sonnet 5.5 (adaptive thinking, medium effort), AI SDK v6, Exa (search type `lite`), Claude Haiku 5.5 (extraction), Upstash Redis, Puppeteer (PDF), Dexie (IndexedDB)
 
 ---
 
@@ -47,7 +47,7 @@ POST /api/quiz { variant, answers, [submissionId for retry] }
     (variant-aware: tracking + PDF endpoint branch on variant.slug)
             │
             ▼
-    Save Your Assessment (PDF) | Book a Free Call (gold CTA)
+    Book a Free Call (gold CTA) | Ask our health agent | Download as PDF
             │                              │
             ▼                              ▼
     /api/{quiz|bestlife}/pdf        Opens booking URL (UTM-tagged)
@@ -92,7 +92,7 @@ POST /api/assessment/generate { steps }
     └─► Return { id, report }
             │
             ▼
-    AssessmentResult renders 2-paragraph assessment (editorial layout)
+    AssessmentResult renders the 2-paragraph assessment
             │
             ▼
     Take the Next Step With Prism → booking URL (UTM-tagged via localStorage)
@@ -156,7 +156,7 @@ app/quiz/[variant]/opengraph-image.tsx  Dynamic OG image (edge, 1200x630)
 app/quiz/[variant]/twitter-image.tsx    Re-exports OG image for Twitter
   └─ QuizClient                      "use client" boundary
        └─ QuizWizard                 Core engine — takes VariantConfig
-            ├─ Intro screen (inline)  Headline + subtitle + Start button (before questions)
+            ├─ Intro screen (inline)  Headline + subtitle + question count + Start button
             ├─ QuestionStep          Dispatcher → routes to type-specific component
             │   ├─ SliderQuestion           Range slider with value display
             │   ├─ YesNoQuestion            Toggle (Yes/No) + optional 3rd "Unsure" button (allowUnsure)
@@ -165,8 +165,10 @@ app/quiz/[variant]/twitter-image.tsx    Re-exports OG image for Twitter
             │   ├─ SingleSelectQuestion     Radio-style single select
             │   ├─ FreeTextQuestion         Textarea with hint
             │   └─ YesNoWithTextQuestion    Toggle + conditional textarea (shown on Yes/Unsure, hidden on No)
-            ├─ QuizLoading           SVG progress ring + pulsing dots
-            └─ QuizResult            Assessment display + gold booking CTA + PDF download
+            ├─ QuizLoading           GeneratingScreen: spinner, a status line that steps through
+            │                        the stages of the work, and the usual wait time
+            └─ QuizResult            Report + numbered list of the research cited + booking block
+                                     + chat and PDF buttons
                                      Variant-aware: tracking + PDF endpoint branch on variant.slug
                                      (prism-assessment → /api/bestlife/*, others → /api/quiz/*)
 
@@ -176,8 +178,8 @@ app/assessment/page.tsx              Server component (metadata, passes bookingU
        ├─ IntroScreen                Framing screen + Get Started button
        ├─ AssessmentStep             Chips + free text (reused for all 5 questions)
        ├─ StepTransition             CSS transition wrapper (react-transition-group)
-       ├─ AssessmentLoading          SVG ring + CSS-animated dots during generation
-       └─ AssessmentResult           Editorial 2-paragraph report + single purchase CTA (UTM-tagged)
+       ├─ AssessmentLoading          GeneratingScreen, as above
+       └─ AssessmentResult           2-paragraph report + single purchase CTA (UTM-tagged)
 ```
 
 ### Assessment Wizard (`use-assessment-wizard.ts`)
@@ -206,15 +208,22 @@ The central state machine. Driven entirely by `VariantConfig`:
 - **Retry:** if submission fails, stores `submissionId` in localStorage for retry
 - **Persistence:** variant-scoped localStorage (`prism-quiz:{variant}`)
 - **Dev tools:** "Fill Test" button generates random valid data per question type and lands on the last visible step
-- **Progress UI:** sticky header shows the gold progress bar plus "X of N" counter. The partner assessment hides the counter (long quiz; raw count discourages completion) — counter render is gated on `config.slug !== "prism-assessment"`.
-- **Animation:** Step transitions use `react-transition-group` + CSS (`step-transition.tsx`); only the progress bar width and result-page mount fades use Framer Motion (one-shot, no `AnimatePresence` enter/exit lifecycle on the hot path). `useReducedMotion` support throughout.
+- **Progress UI:** `WizardShell` draws a gold progress line under the shared header and an "X of N" label beside the header controls. The partner assessment hides the label (long quiz; a raw count discourages completion): the wizard passes no `stepLabel` when `config.slug === "prism-assessment"`.
+- **Animation:** Step transitions use `react-transition-group` + CSS (`step-transition.tsx`). The progress line is a CSS `scaleX` transition. No Framer Motion on any public page; the admin dashboards still use it. `prefers-reduced-motion` is respected throughout.
 
-### Styling
+### Shared frame and styling
 
-- TailwindCSS v4 with CSS custom properties (`--quiz-gold`, `--quiz-cream`, `--quiz-text-on-gold`)
-- Radix UI primitives (slider, toggle, dropdown)
-- `quiz-theme.ts` exports shared constants: `ACCENT` colors, `questionClass`, `hintClass`
-- Dark mode via `next-themes`
+Every public page uses the same pieces:
+
+- `components/site-header.tsx`: wordmark, page actions, theme toggle. `homeHref` is null on the partner assessment and the cold-traffic assessment, whose visitors should not be routed into the quiz list.
+- `components/wizard-shell.tsx`: header, progress line, centered step, pinned Back and Next. Used by the quizzes, the intake form and the cold-traffic assessment.
+- `components/generating-screen.tsx`: the wait screen for both generation flows.
+- `components/quiz/quiz-theme.ts`: the one definition of an answer option (`chipClass`), text fields, and primary and secondary buttons.
+- `components/chat/chat-thread.tsx`: messages, the working status line, sources and composer, shared by both chats.
+
+Colors are CSS custom properties in `app/globals.css`. The brand gold and cream (`--quiz-gold`, `--quiz-cream`) are fixed; the neutrals lean toward the gold in both themes. `--gold-ink` is the gold dark enough to use as text. See `PRISM_DESIGN_SYSTEM.md`. Dark mode via `next-themes`.
+
+Assessment markdown renders through Streamdown (`components/ai-elements/response.tsx`). Citations are body-colored links with a gold underline. The plain-text cause-and-effect diagrams the model draws are styled as figures, with the code-block toolbar hidden.
 
 ---
 
@@ -259,7 +268,7 @@ POST /api/admin/chats/summary             Generate standalone chat summary (Sonn
 
 ### Prompt Architecture
 
-The prompt is split into a **system message** and a **user message**. The system message contains all stable context (knowledge, instructions, tools guidance). The user message contains only the quiz answers. Three-tier Anthropic prompt caching via `CacheManager`: tool schemas, system prompt (`cacheControl: ephemeral`, 5-min TTL), and conversation history (`prepareStep` → `applyHistoryCacheBreakpoint`). The ~21K token system message caches after step 1 and reads at 10% cost on subsequent steps. Measured: 95.3% cache hit rate, ~73% cost reduction per generation.
+The prompt is split into a **system message** and a **user message**. The system message contains all stable context (knowledge, instructions, tools guidance). The user message contains only the quiz answers. Three-tier Anthropic prompt caching via `CacheManager`: tool schemas, system prompt (`cacheControl: ephemeral`, 5-min TTL), and conversation history (`prepareStep` → `applyHistoryCacheBreakpoint`). The system message (about 33K tokens for the quiz) caches after step 1 and reads at a fraction of the input price on later steps. Measured on local runs in 12/2026: a quiz generation reads 83 to 85% of its input from cache and costs about $0.03. `app/api/agent/lib/usageLog.ts` logs the cache split and cost of every generation.
 
 ```
 System Message
@@ -304,13 +313,22 @@ Single agent, single-turn generation (`app/api/assessment/generate/prompt.ts`):
 
 ### Evidence Tools (Quiz + Conversational Agent only)
 
-Two tools built on Exa's semantic search API give the quiz and conversational agents real-time access to scientific literature. The assessment flow does not use tools (speed over depth).
+Tools built on Exa give the quiz and the chat agent access to the scientific literature while they write. The cold-traffic assessment uses none (speed over depth).
+
+All Exa calls go through one client, `app/api/agent/tools/exaSearch/exaClient.ts`, behind one rate limiter (10 dispatches a second). The quiz and the chat build their tools from the same factories (`createSearchTool`, `createReadTool`) and pass their own tool descriptions.
 
 ```
-Tools (passed to generateText in quiz + agent routes)
-├── search    Exa semantic search, 3 results with highlights, category: research paper
-└── read      Exa focused excerpts from a known URL, query-filtered highlights
+search            exa.search, type lite, category publication, 3 results,
+                  highlights up to 1,250 characters each
+read              exa.getContents on one URL, highlights chosen by a query,
+                  up to 10,000 characters
+extract_findings  chat only: exa.getContents full text (up to 400,000 characters),
+                  read by Claude Haiku 5.5, returned as findings with quotes
 ```
+
+`lite` was chosen over `auto` on a measurement (12/2026, 10 queries these agents wrote): the same URL for 26 of 30 results, median 342 ms against 969 ms, $0.004 a search against $0.007. `lite` rejects the deprecated `includeText` and `excludeText` filters, so the tools take a query only.
+
+A failed tool call is logged with `FAILED` (`app/api/agent/lib/toolFailure.ts`) and rethrown. The model then writes without citations, since the prompt forbids citing anything the tools did not return.
 
 ### Conversational Agent
 
@@ -320,20 +338,13 @@ Single route (`/api/agent`) serves two modes based on whether `quizId` is presen
 **Standalone mode** (`/chat/{threadId}`): Agent starts from zero. Discovery posture. Accessible from quiz index page.
 
 **Shared configuration** (`app/api/agent/route.ts`):
-- Model: Claude Sonnet 5.5 with adaptive thinking, medium effort (at low it skips the searches)
-- Tools: search + read + extract_findings (Exa v2 backed)
+- Model: Claude Sonnet 5.5 with adaptive thinking, medium effort (at low it skips the searches). The prompt's Evidence section asks for a search before each reply that discusses the person's health; with softer wording, 2 of 8 first replies came back without one.
+- Tools: search + read + extract_findings
 - Steps: up to 10 (`stopWhen: stepCountIs(10)`)
 - Three-tier prompt caching (tool schemas, stable system prompt, conversation history)
 - Context management: `clear_thinking`, `clear_tool_uses`, `compact`
 - Rate limiting + input validation
 - Max duration: 300s
-
-**Agent tools** (`app/api/agent/tools/`):
-```
-├── search           Exa semantic search, 3 results, category: research paper
-├── read             Exa focused highlights from known URL
-└── extract_findings Exa full text → Haiku 5.5 structured extraction (depth tool)
-```
 
 **Agent prompt** (`app/api/agent/systemPrompt.ts`):
 - Two builders: `buildAgentPrompt()` (post-quiz) and `buildStandalonePrompt()` (standalone)
@@ -344,12 +355,14 @@ Single route (`/api/agent`) serves two modes based on whether `quizId` is presen
 
 **Post-quiz frontend** (`app/explore/[quizId]/agent-page.tsx`):
 - Auto-trigger hidden first message, hydration-safe
-- Chat UI: conversation, messages, tool status, sources, reasoning, prompt input
+- Chat UI (`ChatThread`): messages, a one-line working status ("Thinking…", "Searching the research…"), sources for the latest answer, composer. The model's thinking is not shown.
+- Header links back to the person's results and to booking
 - Dual persistence: IndexedDB (client) + server (admin)
 
 **Standalone frontend** (`app/chat/[threadId]/chat-page.tsx`):
 - No auto-trigger, opening question in empty state
 - Thread management sidebar (create, rename, delete)
+- Header link to booking, tagged `utm_content=chat`
 - Same chat UI components as post-quiz
 - Dual persistence: IndexedDB via `lib/chat/thread-store.ts` + server via `server/chatSessions.ts`
 
@@ -570,7 +583,7 @@ app/
 └── api/
     ├── quiz/
     │   ├── route.ts                    Submission + LLM generation (with tools)
-    │   ├── tools.ts                    Exa v2 client + search/read tools + logging
+    │   ├── tools.ts                    The quiz's search and read tools (shared implementation, own descriptions)
     │   ├── systemPrompt.ts             System/user message builder
     │   ├── result/route.ts             Result retrieval
     │   ├── engagement/route.ts         Engagement tracking endpoint
@@ -597,10 +610,12 @@ app/
     │   │   ├── index.ts                Exports agentTools
     │   │   ├── searchTool.ts           Exa semantic search
     │   │   ├── readTool.ts             Exa focused highlights
-    │   │   ├── exaSearch/              Shared Exa v2 client + rate limiter
+    │   │   ├── exaSearch/              The one Exa client + rate limiter
     │   │   └── depthTool/              Full text → Haiku 5.5 extraction
     │   └── lib/
     │       ├── cacheManager.ts         Three-tier prompt caching
+    │       ├── usageLog.ts             Cache split and cost of each generation
+    │       ├── toolFailure.ts          Loud logging for failed evidence tools
     │       ├── rateLimit.ts            IP-based rate limiting
     │       ├── inputValidation.ts      Message validation
     │       ├── llmRetry.ts             Exponential backoff
@@ -626,9 +641,9 @@ components/
 ├── quiz/
 │   ├── quiz-client.tsx                 "use client" boundary wrapper
 │   ├── quiz-wizard.tsx                 Core wizard engine
-│   ├── quiz-loading.tsx                Loading animation
+│   ├── quiz-loading.tsx                Wait screen (stages + usual wait time)
 │   ├── quiz-result.tsx                 Result display + PDF download + action CTAs
-│   ├── quiz-theme.ts                   Shared styling constants
+│   ├── quiz-theme.ts                   Answer option, field and button styles
 │   ├── question-step.tsx               Question type dispatcher
 │   └── questions/
 │       ├── slider-question.tsx
@@ -652,9 +667,8 @@ components/
 │   ├── conversation.tsx                Auto-scroll container
 │   ├── message.tsx                     User/assistant bubbles
 │   ├── response.tsx                    Markdown renderer (Streamdown)
-│   ├── tool-status.tsx                 Research/reading indicator
+│   ├── tool-status.tsx                 One-line working status
 │   ├── sources.tsx                     Collapsible citation drawer
-│   ├── reasoning.tsx                   Collapsible thinking block
 │   ├── prompt-input.tsx                Text input + send/stop
 │   └── loader.tsx                      Loading spinner
 ├── assessment/
@@ -663,8 +677,14 @@ components/
 │   ├── intro-screen.tsx                Framing screen + Get Started button
 │   ├── assessment-step.tsx             Chips + free text question UI
 │   ├── step-transition.tsx             CSS transition wrapper (react-transition-group)
-│   ├── assessment-loading.tsx          Generation loading screen (CSS-animated dots)
-│   └── assessment-result.tsx           Editorial 2-paragraph report + single purchase CTA (UTM-tagged)
+│   ├── assessment-loading.tsx          Wait screen
+│   └── assessment-result.tsx           2-paragraph report + single purchase CTA (UTM-tagged)
+├── chat/
+│   ├── chat-thread.tsx                 Conversation shared by both chats
+│   └── booking-link.tsx                Header booking link
+├── site-header.tsx                     Header shared by every public page
+├── wizard-shell.tsx                    Frame for every question flow
+├── generating-screen.tsx               Wait screen for both generation flows
 └── chat-sidebar.tsx                    Standalone chat thread list (CRUD)
 
 hooks/
