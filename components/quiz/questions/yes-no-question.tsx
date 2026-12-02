@@ -1,8 +1,7 @@
 "use client";
 
-import { cn } from "@/lib/utils";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { ACCENT, questionClass, hintClass } from "../quiz-theme";
+import { chipClass, questionClass, hintClass } from "../quiz-theme";
 import type {
   YesNoQuestionConfig,
   YesNoWithFollowUp,
@@ -38,25 +37,6 @@ function YesNoToggle({
   onChange: (v: YesNoAnswer) => void;
   allowUnsure?: boolean;
 }) {
-  const baseStyles = cn(
-    "h-14 text-base font-medium !rounded-full border-2",
-    "transition-[transform,box-shadow,border-color,background-color] duration-300 ease-out",
-    "hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:shadow-sm"
-  );
-  // Three buttons need slightly tighter horizontal padding to fit comfortably
-  const px = allowUnsure ? "px-8" : "px-12";
-  const unselectedStyles = cn(
-    "border-border bg-background shadow-sm",
-    "hover:shadow-md hover:border-[var(--quiz-gold)]/50 hover:bg-[var(--quiz-cream)]/50",
-    "dark:hover:bg-[var(--quiz-cream)] dark:hover:border-[var(--quiz-gold)]/60",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--quiz-gold)] focus-visible:ring-offset-2"
-  );
-  const selectedStyles = cn(
-    ACCENT.base,
-    ACCENT.text,
-    "shadow-lg shadow-[var(--quiz-gold)]/25",
-    "hover:shadow-xl hover:shadow-[var(--quiz-gold)]/30"
-  );
 
   return (
     <div className="flex justify-center">
@@ -71,21 +51,21 @@ function YesNoToggle({
       >
         <ToggleGroupItem
           value="yes"
-          className={cn(baseStyles, px, value === true ? selectedStyles : unselectedStyles)}
+          className={chipClass(value === true, "lg")}
         >
           Yes
         </ToggleGroupItem>
         {allowUnsure && (
           <ToggleGroupItem
             value="unsure"
-            className={cn(baseStyles, px, value === "unsure" ? selectedStyles : unselectedStyles)}
+            className={chipClass(value === "unsure", "lg")}
           >
             Unsure
           </ToggleGroupItem>
         )}
         <ToggleGroupItem
           value="no"
-          className={cn(baseStyles, px, value === false ? selectedStyles : unselectedStyles)}
+          className={chipClass(value === false, "lg")}
         >
           No
         </ToggleGroupItem>
@@ -113,23 +93,6 @@ function OptionMultiSelect({
     }
   };
 
-  const baseStyles = cn(
-    "px-6 py-3 !rounded-full text-sm font-medium border-2 min-h-[48px]",
-    "transition-[transform,box-shadow,border-color,background-color] duration-300 ease-out",
-    "hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:shadow-sm"
-  );
-  const unselectedStyles = cn(
-    "border-border bg-background shadow-sm",
-    "hover:shadow-md hover:border-[var(--quiz-gold)]/50 hover:bg-[var(--quiz-cream)]/50",
-    "dark:hover:bg-[var(--quiz-cream)] dark:hover:border-[var(--quiz-gold)]/60",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--quiz-gold)] focus-visible:ring-offset-2"
-  );
-  const selectedStyles = cn(
-    ACCENT.base,
-    ACCENT.text,
-    "shadow-lg shadow-[var(--quiz-gold)]/25",
-    "hover:shadow-xl hover:shadow-[var(--quiz-gold)]/30"
-  );
 
   return (
     <div className="flex flex-wrap justify-center gap-3">
@@ -140,10 +103,7 @@ function OptionMultiSelect({
             key={option.value}
             type="button"
             onClick={() => toggle(option.value)}
-            className={cn(
-              baseStyles,
-              isSelected ? selectedStyles : unselectedStyles
-            )}
+            className={chipClass(isSelected)}
           >
             {option.label}
           </button>

@@ -9,6 +9,9 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-display: var(--font-display);
+  --color-gold: var(--quiz-gold);
+  --color-gold-ink: var(--gold-ink);
+  --color-cream: var(--quiz-cream);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -45,6 +48,7 @@
 }
 
 :root {
+  color-scheme: light;
   --radius: 0.625rem;
 
   /* Layout tokens */
@@ -57,24 +61,26 @@
   --bio-consequence: 25 65% 55%;  /* Orange - consequences */
   --bio-symptom: 10 60% 50%;      /* Red-orange - symptoms */
 
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  /* Warm neutrals: every gray leans toward the brand gold so borders,
+     surfaces and text sit together. */
+  --background: #FAF7F2;
+  --foreground: #211D18;
+  --card: #FFFFFF;
+  --card-foreground: #211D18;
+  --popover: #FFFFFF;
+  --popover-foreground: #211D18;
+  --primary: #2A251F;
+  --primary-foreground: #FAF7F2;
+  --secondary: #F1EBE2;
+  --secondary-foreground: #2A251F;
+  --muted: #F1EBE2;
+  --muted-foreground: #6E655B;
+  --accent: #F1EBE2;
+  --accent-foreground: #2A251F;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: rgb(61 50 37 / 14%);
+  --input: rgb(61 50 37 / 20%);
+  --ring: #C9A36A;
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -94,39 +100,42 @@
   --quiz-gold-dark: #B8935D;
   --quiz-cream: #EEDEC5;
   --quiz-text-on-gold: #3D3225;
+  /* Gold dark enough to read as text on the light background */
+  --gold-ink: #7F622F;
 }
 
 .dark {
+  color-scheme: dark;
   /* Bioenergetic cascade colors (adjusted for dark mode) */
   --bio-root: 142 35% 50%;        /* Green - root causes */
   --bio-energy: 45 65% 55%;       /* Amber - energy metabolism */
   --bio-consequence: 25 60% 60%;  /* Orange - consequences */
   --bio-symptom: 10 55% 55%;      /* Red-orange - symptoms */
 
-  --background: #262624;
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: #1D1C1A;
+  --foreground: #F4F0E9;
+  --card: #262522;
+  --card-foreground: #F4F0E9;
+  --popover: #262522;
+  --popover-foreground: #F4F0E9;
+  --primary: #EDE7DD;
+  --primary-foreground: #211D18;
+  --secondary: #2E2C29;
+  --secondary-foreground: #F4F0E9;
+  --muted: #2E2C29;
+  --muted-foreground: #ABA398;
+  --accent: #2E2C29;
+  --accent-foreground: #F4F0E9;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --border: rgb(255 240 220 / 11%);
+  --input: rgb(255 240 220 / 16%);
+  --ring: #C9A36A;
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: #262624;
+  --sidebar: #1D1C1A;
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.488 0.243 264.376);
   --sidebar-primary-foreground: oklch(0.985 0 0);
@@ -140,6 +149,7 @@
   --quiz-gold-dark: #DAB87A;
   --quiz-cream: #3A3530;
   --quiz-text-on-gold: #1a1815;
+  --gold-ink: #D9B77C;
 }
 
 @layer base {
@@ -162,7 +172,19 @@
   [data-streamdown="ordered-list"] { @apply ml-4 list-outside list-decimal whitespace-normal; }
   [data-streamdown="list-item"] { @apply py-1; }
 
-  [data-streamdown="link"] { @apply font-medium italic text-blue-600 dark:text-blue-400 underline; }
+  /* Citations read as part of the sentence: body weight and color, with a
+     gold underline that carries the "this is a source" signal. */
+  [data-streamdown="link"] {
+    color: inherit;
+    font-weight: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--quiz-gold);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+    transition: color 150ms ease-out;
+  }
+  [data-streamdown="link"]:hover { color: var(--gold-ink); }
+  [data-streamdown="link"]:focus-visible { outline: 2px solid var(--quiz-gold); outline-offset: 2px; border-radius: 2px; }
   /* Ensure links are readable inside user bubbles (bg-primary) */
   .is-user [data-streamdown="link"] { color: var(--primary-foreground) !important; text-decoration: underline; text-underline-offset: 2px; font-style: italic; }
   .is-user a { color: var(--primary-foreground) !important; text-decoration: underline; text-underline-offset: 2px; }
@@ -307,13 +329,13 @@
 /* Quiz page styling */
 .quiz-background {
   background:
-    radial-gradient(ellipse at top center, var(--quiz-cream) 0%, transparent 50%),
+    radial-gradient(ellipse 70% 45% at top center, rgb(201 163 106 / 13%) 0%, transparent 70%),
     var(--background);
 }
 
 .dark .quiz-background {
   background:
-    radial-gradient(ellipse at top center, var(--quiz-cream) 0%, transparent 40%),
+    radial-gradient(ellipse 70% 40% at top center, rgb(201 163 106 / 9%) 0%, transparent 70%),
     var(--background);
 }
 
@@ -321,68 +343,72 @@
   font-family: var(--font-display), Georgia, serif;
 }
 
-/* Report markdown styling - Prism brand colors */
-.report-markdown [data-streamdown="heading-1"] {
-  color: var(--quiz-gold);  /* Red */
-  text-align: center;
+/* Report typography: an assessment is read start to finish, so it gets a
+   reading measure, serif headings and generous leading. */
+.report-markdown {
+  font-size: 1.0625rem;
+  line-height: 1.75;
 }
 
+.report-markdown [data-streamdown="heading-1"],
 .report-markdown [data-streamdown="heading-2"] {
-  /* Black - inherit default text color */
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 700;
+  font-size: 1.75rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin-top: 0;
+  margin-bottom: 1rem;
+  text-wrap: balance;
 }
 
 .report-markdown [data-streamdown="heading-3"] {
-  color: var(--quiz-gold);  /* Red */
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.35;
+  margin-top: 2.25rem;
+  margin-bottom: 0.625rem;
+  text-wrap: balance;
 }
 
-.report-markdown [data-streamdown="heading-4"],
-.report-markdown [data-streamdown="heading-5"],
-.report-markdown [data-streamdown="heading-6"] {
-  /* Black - inherit default text color */
+.report-markdown p { margin-bottom: 1rem; text-wrap: pretty; }
+.report-markdown p:last-child { margin-bottom: 0; }
+
+.report-markdown [data-streamdown="horizontal-rule"] {
+  margin: 2rem 0 1.5rem;
+  border-color: var(--border);
 }
 
-.report-markdown [data-streamdown="table"] {
-  border: 2px solid var(--quiz-gold);
+/* The model draws cause-and-effect chains as plain-text blocks. Show them as
+   a figure, without the code-block toolbar. */
+.report-markdown [data-streamdown="code-block-header"],
+.chat-markdown [data-streamdown="code-block-header"] { display: none; }
+
+.report-markdown [data-streamdown="code-block"],
+.chat-markdown [data-streamdown="code-block"] {
+  margin: 1.5rem 0;
+  border: 0;
+  border-left: 2px solid var(--quiz-gold);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--muted);
 }
 
+.report-markdown [data-streamdown="code-block-body"],
+.chat-markdown [data-streamdown="code-block-body"] {
+  border: 0;
+  background: transparent !important;
+  padding: 1rem 1.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.report-markdown [data-streamdown="table"] { border: 1px solid var(--border); }
 .report-markdown [data-streamdown="table-header-cell"],
-.report-markdown [data-streamdown="table-cell"] {
-  border: 1px solid var(--quiz-gold);
-}
+.report-markdown [data-streamdown="table-cell"] { border: 1px solid var(--border); }
 
-.report-markdown [data-streamdown="table-row"] {
-  border-color: var(--quiz-gold);
-}
-
-/* Ensure dark mode doesn't override report colors */
-.dark .report-markdown [data-streamdown="heading-1"] {
-  color: var(--quiz-gold);  /* Red */
-  text-align: center;
-}
-
-.dark .report-markdown [data-streamdown="heading-2"] {
-  /* Black - inherit default text color */
-}
-
-.dark .report-markdown [data-streamdown="heading-3"] {
-  color: var(--quiz-gold);  /* Red */
-}
-
-.dark .report-markdown [data-streamdown="heading-4"],
-.dark .report-markdown [data-streamdown="heading-5"],
-.dark .report-markdown [data-streamdown="heading-6"] {
-  /* Black - inherit default text color */
-}
-
-.dark .report-markdown [data-streamdown="table"] {
-  border-color: var(--quiz-gold);
-}
-
-.dark .report-markdown [data-streamdown="table-header-cell"],
-.dark .report-markdown [data-streamdown="table-cell"] {
-  border-color: var(--quiz-gold);
-}
-
-.dark .report-markdown [data-streamdown="table-row"] {
-  border-color: var(--quiz-gold);
+@media (max-width: 640px) {
+  .report-markdown { font-size: 1rem; line-height: 1.7; }
+  .report-markdown [data-streamdown="heading-1"],
+  .report-markdown [data-streamdown="heading-2"] { font-size: 1.5rem; }
 }

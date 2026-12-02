@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ACCENT } from "@/components/quiz/quiz-theme";
-import { ModeToggle } from "@/components/ui/mode-toggle";
+import {
+  primaryButtonClass,
+  secondaryButtonClass,
+} from "@/components/quiz/quiz-theme";
+import { WizardShell } from "@/components/wizard-shell";
 import { captureUTMParams } from "@/lib/utmStorage";
 
 import { useAssessmentWizard } from "./use-assessment-wizard";
@@ -17,7 +19,6 @@ import { AssessmentResult } from "./assessment-result";
 
 export function AssessmentClient({ bookingUrl }: { bookingUrl: string }) {
   const wizard = useAssessmentWizard();
-  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
     captureUTMParams();
@@ -25,144 +26,97 @@ export function AssessmentClient({ bookingUrl }: { bookingUrl: string }) {
 
   // Hydration guard
   if (!wizard.isHydrated) {
-    return <div className="min-h-screen quiz-background" />;
+    return <div className="min-h-dvh quiz-background" />;
   }
 
-  // Full-screen states (no header/footer)
+  // Full-screen states
   if (wizard.phase === "generating") {
     return <AssessmentLoading />;
   }
 
   if (wizard.phase === "result" && wizard.result) {
-    return <AssessmentResult report={wizard.result.report} resultId={wizard.result.id} bookingUrl={bookingUrl} />;
+    return (
+      <AssessmentResult
+        report={wizard.result.report}
+        resultId={wizard.result.id}
+        bookingUrl={bookingUrl}
+      />
+    );
   }
 
-  // Wizard states (with header/footer)
-  const showProgress = wizard.phase === "answering";
-  const showNav = wizard.phase === "answering";
+  const answering = wizard.phase === "answering";
 
+  // This flow serves paid-ad traffic with one next step, so the header does
+  // not link out to the quiz list.
   return (
-    <div className="min-h-screen quiz-background flex flex-col pt-[env(safe-area-inset-top)]">
-      {/* Header */}
-      <div className="sticky top-0 z-10 bg-background border-b">
-        <div className="flex items-center justify-between px-4 py-3">
-          <div className="flex-1">
-            {showProgress && (
-              <div className="flex items-center gap-3">
-                <div className="h-2 bg-muted rounded-full overflow-hidden max-w-xs flex-1">
-                  <motion.div
-                    className="h-full bg-[var(--quiz-gold)] rounded-full shadow-[0_0_8px_var(--quiz-gold)]/50"
-                    initial={{ width: 0 }}
-                    animate={{
-                      width: `${wizard.progressEstimate * 100}%`,
-                    }}
-                    transition={
-                      shouldReduceMotion
-                        ? { duration: 0 }
-                        : { type: "tween", duration: 0.3, ease: "easeOut" }
-                    }
-                  />
-                </div>
-                <span className="text-xs text-muted-foreground whitespace-nowrap">
-                  {wizard.stepIndex + 1} of {wizard.totalQuestions}
-                </span>
-              </div>
-            )}
+    <WizardShell
+      homeHref={null}
+      progress={answering ? wizard.progressEstimate : undefined}
+      stepLabel={
+        answering
+          ? `${wizard.stepIndex + 1} of ${wizard.totalQuestions}`
+          : undefined
+      }
+      footer={
+        answering ? (
+          <div className="flex gap-3">
+            <button
+              type="button"
+              onClick={wizard.back}
+              className={secondaryButtonClass}
+            >
+              Back
+            </button>
+            <button
+              type="button"
+              onClick={wizard.next}
+              disabled={!wizard.isValid}
+              className={cn(primaryButtonClass, "flex-1")}
+            >
+              {wizard.stepIndex + 1 === wizard.totalQuestions
+                ? "Get Your Assessment"
+                : "Next"}
+            </button>
           </div>
-          <ModeToggle />
-        </div>
-      </div>
+        ) : undefined
+      }
+    >
+      <StepTransition
+        stepKey={wizard.phase === "intro" ? "intro" : wizard.stepIndex}
+        direction={wizard.direction}
+      >
+        {wizard.phase === "intro" && <IntroScreen onStart={wizard.start} />}
 
-      {/* Main content */}
-      <div className="flex-1 flex items-center justify-center px-4 py-8 overflow-hidden">
-        <StepTransition
-          stepKey={
-            wizard.phase === "intro"
-              ? "intro"
-              : wizard.stepIndex
-          }
-          direction={wizard.direction}
-        >
-          {wizard.phase === "intro" && (
-            <IntroScreen onStart={wizard.start} />
-          )}
+        {answering && (
+          <AssessmentStep
+            question={wizard.currentQuestion}
+            options={wizard.currentOptions}
+            selectedOptions={wizard.selectedOptions}
+            freeText={wizard.freeText}
+            freeTextPlaceholder={wizard.currentPlaceholder}
+            multiSelect={wizard.currentMultiSelect}
+            onToggleOption={wizard.toggleOption}
+            onFreeTextChange={wizard.setFreeText}
+          />
+        )}
 
-          {wizard.phase === "answering" && (
-            <AssessmentStep
-              question={wizard.currentQuestion}
-              options={wizard.currentOptions}
-              selectedOptions={wizard.selectedOptions}
-              freeText={wizard.freeText}
-              freeTextPlaceholder={wizard.currentPlaceholder}
-              multiSelect={wizard.currentMultiSelect}
-              onToggleOption={wizard.toggleOption}
-              onFreeTextChange={wizard.setFreeText}
-            />
-          )}
-
-          {wizard.phase === "error" && (
-            <div className="space-y-6 text-center">
-              <p className="text-lg font-medium text-foreground">
-                Something went wrong
-              </p>
-              <p className="text-sm text-muted-foreground">{wizard.error}</p>
-              <button
-                type="button"
-                onClick={wizard.retry}
-                className={cn(
-                  "inline-flex items-center gap-2 px-6 py-3 rounded-full",
-                  "text-sm font-semibold",
-                  "transition-all duration-300 ease-out",
-                  "hover:-translate-y-0.5 hover:shadow-lg",
-                  ACCENT.base,
-                  ACCENT.text
-                )}
-              >
-                <RefreshCw className="w-4 h-4" />
-                Retry
-              </button>
-            </div>
-          )}
-        </StepTransition>
-      </div>
-
-      {/* Footer */}
-      {showNav && (
-        <div className="sticky bottom-0 z-10 bg-background border-t pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <div className="flex items-center justify-between px-4 py-3 max-w-md mx-auto">
-            <div>
-              <button
-                type="button"
-                onClick={wizard.back}
-                className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                Back
-              </button>
-            </div>
-
-            <div>
-              <button
-                type="button"
-                onClick={wizard.next}
-                disabled={!wizard.isValid}
-                className={cn(
-                  "flex items-center gap-1.5 px-6 py-2.5 rounded-full",
-                  "text-sm font-semibold",
-                  "transition-all duration-300 ease-out",
-                  "hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0",
-                  "disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-none",
-                  ACCENT.base,
-                  ACCENT.text
-                )}
-              >
-                Next
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
+        {wizard.phase === "error" && (
+          <div className="space-y-5 text-center" role="alert">
+            <p className="font-[family-name:var(--font-display)] text-xl font-bold">
+              Something went wrong
+            </p>
+            <p className="text-sm text-muted-foreground">{wizard.error}</p>
+            <button
+              type="button"
+              onClick={wizard.retry}
+              className={cn(primaryButtonClass, "px-8")}
+            >
+              <RefreshCw className="h-4 w-4" aria-hidden="true" />
+              Try Again
+            </button>
           </div>
-        </div>
-      )}
-    </div>
+        )}
+      </StepTransition>
+    </WizardShell>
   );
 }

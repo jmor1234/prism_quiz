@@ -162,7 +162,7 @@ export const PromptInputSubmit = ({
     <Button
       className={cn(
         "gap-1.5 rounded-lg",
-        status === "streaming" && "!bg-red-500 hover:!bg-red-600 text-white",
+        status === "streaming" && "!bg-foreground hover:!bg-foreground/85 !text-background",
         className
       )}
       size={size}

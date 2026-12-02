@@ -1,11 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { ModeToggle } from "@/components/ui/mode-toggle";
+import { WizardShell } from "@/components/wizard-shell";
+import {
+  fieldClass,
+  primaryButtonClass,
+  secondaryButtonClass,
+} from "@/components/quiz/quiz-theme";
 import { suggestEmailFix } from "@/lib/quiz/emailHints";
 import type { VariantConfig } from "@/lib/quiz/types";
 
@@ -29,7 +31,6 @@ export function IntakeStep({
   onSubmit,
   onBack,
 }: IntakeStepProps) {
-  const shouldReduceMotion = useReducedMotion();
   const [name, setName] = useState(initialName);
   const [email, setEmail] = useState(initialEmail);
 
@@ -52,16 +53,13 @@ export function IntakeStep({
   }
 
   return (
-    <div className="min-h-screen quiz-background flex flex-col items-center justify-center px-4 relative">
-      <motion.form
+    <WizardShell homeHref={config.slug === "prism-assessment" ? null : "/quiz"}>
+      <form
         onSubmit={handleSubmit}
-        initial={shouldReduceMotion ? {} : { opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.3 }}
-        className="max-w-md w-full space-y-6"
+        className="w-full max-w-md space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300"
       >
-        <div className="space-y-1.5 text-center">
-          <h1 className="text-2xl font-bold tracking-tight">
+        <div className="space-y-2 text-center">
+          <h1 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight sm:text-3xl">
             Before we start
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -71,21 +69,19 @@ export function IntakeStep({
 
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <label
-              htmlFor="intake-name"
-              className="text-sm font-medium"
-            >
+            <label htmlFor="intake-name" className="text-sm font-medium">
               {config.nameField.question}
             </label>
-            <Input
+            <input
               id="intake-name"
+              name="name"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={config.nameField.placeholder}
               autoComplete="name"
               autoFocus
-              className="h-12"
+              className={fieldClass}
             />
             {config.nameField.hint && (
               <p className="text-xs text-muted-foreground">
@@ -95,21 +91,20 @@ export function IntakeStep({
           </div>
 
           <div className="space-y-1.5">
-            <label
-              htmlFor="intake-email"
-              className="text-sm font-medium"
-            >
+            <label htmlFor="intake-email" className="text-sm font-medium">
               {config.emailField?.question ?? "What's your email?"}
             </label>
-            <Input
+            <input
               id="intake-email"
+              name="email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={config.emailField?.placeholder ?? "you@example.com"}
               autoComplete="email"
               inputMode="email"
-              className="h-12"
+              spellCheck={false}
+              className={fieldClass}
             />
             {suggestion ? (
               <p className="text-xs text-muted-foreground">
@@ -117,7 +112,7 @@ export function IntakeStep({
                 <button
                   type="button"
                   onClick={() => setEmail(suggestion)}
-                  className="font-medium text-[var(--quiz-gold-dark)] underline underline-offset-2 hover:no-underline"
+                  className="font-medium text-gold-ink underline underline-offset-2 hover:no-underline"
                 >
                   {suggestion}
                 </button>
@@ -134,32 +129,22 @@ export function IntakeStep({
         </div>
 
         <div className="flex gap-3 pt-2">
-          <Button
+          <button
             type="button"
-            variant="outline"
             onClick={onBack}
-            className="h-14 px-6 rounded-xl border-2"
+            className={secondaryButtonClass}
           >
             Back
-          </Button>
-          <Button
+          </button>
+          <button
             type="submit"
             disabled={!isValid}
-            className={cn(
-              "flex-1 h-14 text-base font-semibold rounded-xl shadow-lg transition-all duration-200",
-              "bg-[var(--quiz-gold)] hover:bg-[var(--quiz-gold-dark)]",
-              "text-[var(--quiz-text-on-gold)]",
-              "disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none"
-            )}
+            className={cn(primaryButtonClass, "flex-1")}
           >
             Continue
-          </Button>
+          </button>
         </div>
-      </motion.form>
-
-      <div className="absolute top-4 right-4">
-        <ModeToggle />
-      </div>
-    </div>
+      </form>
+    </WizardShell>
   );
 }

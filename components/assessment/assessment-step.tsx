@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { cn } from "@/lib/utils";
-import { ACCENT, hintClass } from "@/components/quiz/quiz-theme";
+import { chipClass, fieldClass, hintClass, questionClass } from "@/components/quiz/quiz-theme";
 import { Textarea } from "@/components/ui/textarea";
 
 export function AssessmentStep({
@@ -26,28 +25,11 @@ export function AssessmentStep({
   onToggleOption: (value: string) => void;
   onFreeTextChange: (text: string) => void;
 }) {
-  const baseStyles = cn(
-    "px-6 py-3 !rounded-full text-sm font-medium border-2 min-h-[48px]",
-    "transition-[transform,box-shadow,border-color,background-color] duration-300 ease-out",
-    "hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:shadow-sm"
-  );
-  const unselectedStyles = cn(
-    "border-border bg-background shadow-sm",
-    "hover:shadow-md hover:border-[var(--quiz-gold)]/50 hover:bg-[var(--quiz-cream)]/50",
-    "dark:hover:bg-[var(--quiz-cream)] dark:hover:border-[var(--quiz-gold)]/60",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--quiz-gold)] focus-visible:ring-offset-2"
-  );
-  const selectedStyles = cn(
-    ACCENT.base,
-    ACCENT.text,
-    "shadow-lg shadow-[var(--quiz-gold)]/25",
-    "hover:shadow-xl hover:shadow-[var(--quiz-gold)]/30"
-  );
 
   return (
     <div className="space-y-8">
       <div className="space-y-2">
-        <h2 className="text-lg sm:text-xl font-semibold text-center leading-relaxed quiz-question">
+        <h2 className={questionClass}>
           {question}
         </h2>
         {hint && <p className={hintClass}>{hint}</p>}
@@ -65,10 +47,7 @@ export function AssessmentStep({
                 key={option.value}
                 type="button"
                 onClick={() => onToggleOption(option.value)}
-                className={cn(
-                  baseStyles,
-                  isSelected ? selectedStyles : unselectedStyles
-                )}
+                className={chipClass(isSelected)}
               >
                 {option.label}
               </button>
@@ -82,7 +61,7 @@ export function AssessmentStep({
         onChange={(e) => onFreeTextChange(e.target.value)}
         placeholder={freeTextPlaceholder}
         rows={3}
-        className="text-base"
+        className={fieldClass}
         aria-label={question}
       />
     </div>

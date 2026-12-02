@@ -1,7 +1,7 @@
 "use client";
 
 import { Textarea } from "@/components/ui/textarea";
-import { questionClass, hintClass } from "../quiz-theme";
+import { fieldClass, questionClass, hintClass } from "../quiz-theme";
 import type { FreeTextQuestionConfig } from "@/lib/quiz/types";
 
 export function FreeTextQuestion({
@@ -22,7 +22,7 @@ export function FreeTextQuestion({
         onChange={(e) => onChange(e.target.value)}
         placeholder={config.placeholder}
         rows={config.rows ?? 4}
-        className="text-base"
+        className={fieldClass}
         aria-label={config.question}
       />
     </div>

@@ -1,22 +1,20 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { ArrowRight, MessageCircle } from "lucide-react";
 import { getAllVariants } from "@/lib/quiz/variants";
-import { ModeToggle } from "@/components/ui/mode-toggle";
+import { SiteHeader } from "@/components/site-header";
+
+const DESCRIPTION =
+  "Discover what's really driving your health concerns. Choose a personalized assessment and uncover the patterns behind your symptoms.";
 
 export const metadata: Metadata = {
   title: "Prism Health Assessments",
-  description:
-    "Discover what's really driving your health concerns. Choose a personalized assessment and uncover the patterns behind your symptoms.",
-  openGraph: {
-    title: "Prism Health Assessments",
-    description:
-      "Discover what's really driving your health concerns. Choose a personalized assessment and uncover the patterns behind your symptoms.",
-  },
+  description: DESCRIPTION,
+  openGraph: { title: "Prism Health Assessments", description: DESCRIPTION },
   twitter: {
     card: "summary_large_image",
     title: "Prism Health Assessments",
-    description:
-      "Discover what's really driving your health concerns. Choose a personalized assessment and uncover the patterns behind your symptoms.",
+    description: DESCRIPTION,
   },
 };
 
@@ -24,93 +22,77 @@ export default function QuizIndexPage() {
   const variants = getAllVariants().filter((v) => !v.hidden);
 
   return (
-    <div className="min-h-screen quiz-background relative overflow-hidden">
-      {/* Subtle decorative accent */}
-      <div
-        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full opacity-[0.07]"
-        style={{
-          background:
-            "radial-gradient(circle, var(--quiz-gold) 0%, transparent 70%)",
-        }}
-      />
+    <div className="min-h-screen quiz-background">
+      <SiteHeader />
 
-      <div className="absolute top-4 right-4 z-10">
-        <ModeToggle />
-      </div>
-
-      <div className="relative max-w-5xl mx-auto px-5 sm:px-8 py-16 sm:py-24">
-        {/* Header */}
-        <div className="text-center mb-12 sm:mb-16">
-          <p className="text-xs font-medium tracking-[0.25em] uppercase text-[var(--quiz-gold)] mb-4">
-            Prism Health
-          </p>
-          <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-4">
+      <main className="mx-auto max-w-5xl px-4 pb-20 pt-14 sm:px-6 sm:pt-20">
+        <div className="mx-auto max-w-2xl text-center">
+          <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-balance sm:text-5xl">
             Health Assessments
           </h1>
-          <p className="text-muted-foreground text-base sm:text-lg max-w-lg mx-auto leading-relaxed">
+          <p className="mx-auto mt-4 max-w-md text-base leading-relaxed text-muted-foreground text-pretty sm:text-lg">
             Choose an assessment to uncover the patterns behind your symptoms.
           </p>
+          <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm text-muted-foreground">
+            <li>Free</li>
+            <li aria-hidden="true" className="h-1 w-1 rounded-full bg-gold" />
+            <li>10 to 12 questions</li>
+            <li aria-hidden="true" className="h-1 w-1 rounded-full bg-gold" />
+            <li>Research-cited results</li>
+          </ul>
         </div>
 
-        {/* Thin gold rule */}
-        <div className="mx-auto mb-12 sm:mb-16 w-16 h-px bg-[var(--quiz-gold)]/40" />
+        <ul className="mt-12 grid grid-cols-1 gap-3 sm:mt-16 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+          {variants.map((variant) => (
+            <li key={variant.slug}>
+              <Link
+                href={`/quiz/${variant.slug}`}
+                className="group flex h-full flex-col rounded-xl border bg-card p-5 shadow-[0_1px_2px_rgb(61_50_37/0.05),0_4px_12px_-4px_rgb(61_50_37/0.08)] transition-[border-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-gold/60 hover:shadow-[0_1px_2px_rgb(61_50_37/0.06),0_10px_24px_-8px_rgb(201_163_106/0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:shadow-none"
+              >
+                <h2 className="text-base font-semibold leading-snug text-balance">
+                  {variant.name.replace(/ Assessment$/, "")}
+                </h2>
+                <p className="mt-1.5 flex-1 text-sm leading-relaxed text-muted-foreground">
+                  {variant.subtitle ?? variant.description}
+                </p>
+                <div className="mt-5 flex items-center justify-between text-xs">
+                  <span className="text-muted-foreground tabular-nums">
+                    {variant.questions.length} questions
+                  </span>
+                  <span className="inline-flex items-center gap-1 font-medium text-gold-ink">
+                    Start
+                    <ArrowRight
+                      className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
 
-        {/* Chat option */}
         <Link
           href="/chat"
-          className="group block mx-auto max-w-md mb-10 sm:mb-12 rounded-xl border border-[var(--quiz-gold)]/30 bg-[var(--quiz-gold)]/[0.04] p-5 text-center transition-all duration-300 hover:border-[var(--quiz-gold)]/60 hover:bg-[var(--quiz-gold)]/[0.08] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[var(--quiz-gold)]/5"
+          className="group mt-4 flex items-center gap-4 rounded-xl border border-gold/35 bg-gold/[0.07] p-5 transition-[border-color,background-color] duration-200 hover:border-gold/70 hover:bg-gold/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
-          <p className="text-xs text-muted-foreground mb-1.5">
-            Not sure where to start?
-          </p>
-          <p className="text-sm font-semibold group-hover:text-[var(--quiz-gold)] transition-colors duration-300">
-            Chat with our health agent directly
-          </p>
-          <p className="text-xs text-muted-foreground mt-1.5">
-            Describe what you&apos;re experiencing and get research-backed insights
-          </p>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold/20 text-gold-ink">
+            <MessageCircle className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-base font-semibold">
+              Not sure where to start? Chat with our health agent
+            </span>
+            <span className="mt-0.5 block text-sm text-muted-foreground">
+              Describe what you&rsquo;re experiencing and get research-backed insights.
+            </span>
+          </span>
+          <ArrowRight
+            className="h-4 w-4 shrink-0 text-gold-ink transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
+            aria-hidden="true"
+          />
         </Link>
-
-        {/* Card grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-          {variants.map((variant) => (
-            <Link
-              key={variant.slug}
-              href={`/quiz/${variant.slug}`}
-              className="group relative block rounded-xl border border-[var(--quiz-gold)]/20 bg-[var(--quiz-cream)]/60 dark:bg-white/[0.09] shadow-md shadow-black/[0.06] dark:shadow-black/40 p-6 transition-all duration-300 hover:border-[var(--quiz-gold)]/50 hover:bg-[var(--quiz-cream)]/60 dark:hover:bg-white/[0.12] hover:shadow-xl hover:shadow-[var(--quiz-gold)]/15 hover:-translate-y-1"
-            >
-              {/* Gold top accent line */}
-              <div className="absolute top-0 left-6 right-6 h-px bg-gradient-to-r from-transparent via-[var(--quiz-gold)]/30 to-transparent group-hover:via-[var(--quiz-gold)]/60 transition-all duration-500" />
-
-              <h2 className="font-semibold text-[15px] mb-2 group-hover:text-[var(--quiz-gold)] transition-colors duration-300">
-                {variant.name}
-              </h2>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                {variant.subtitle ?? variant.description}
-              </p>
-
-              {/* Arrow indicator */}
-              <div className="mt-4 flex items-center text-xs font-medium text-[var(--quiz-gold)] opacity-0 group-hover:opacity-100 transition-[opacity,transform] duration-300 translate-x-0 group-hover:translate-x-1">
-                <span>Begin</span>
-                <svg
-                  className="ml-1 w-3.5 h-3.5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M13 7l5 5m0 0l-5 5m5-5H6"
-                  />
-                </svg>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </div>
+      </main>
     </div>
   );
 }

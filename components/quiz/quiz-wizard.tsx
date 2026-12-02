@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { Clock, RefreshCw } from "lucide-react";
-import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import {
   getQuizStorage,
@@ -11,7 +10,8 @@ import {
 } from "@/lib/quizStorage";
 import { captureUTMParams } from "@/lib/utmStorage";
 import { Button } from "@/components/ui/button";
-import { ModeToggle } from "@/components/ui/mode-toggle";
+import { WizardShell } from "@/components/wizard-shell";
+import { primaryButtonClass, secondaryButtonClass } from "./quiz-theme";
 import { StepTransition } from "@/components/assessment/step-transition";
 import { QuestionStep } from "./question-step";
 import { QuizLoading } from "./quiz-loading";
@@ -351,9 +351,6 @@ export function QuizWizard({ config }: { config: VariantConfig }) {
   });
   const [intakeDone, setIntakeDone] = useState(false);
 
-  // Accessibility
-  const shouldReduceMotion = useReducedMotion();
-
   // Restore state from localStorage on mount
   useEffect(() => {
     captureUTMParams();
@@ -419,7 +416,6 @@ export function QuizWizard({ config }: { config: VariantConfig }) {
   const isLastVisibleStep =
     findNextVisibleStep(config.questions, step + 1, answers).step === null;
   const isCurrentStepValid = isQuestionValid(config.questions[step], answers[config.questions[step].id]);
-  const progressPercent = ((step + 1) / totalSteps) * 100;
 
   // Submit handler
   // `answersToSubmit` overrides the closed-over `answers` — used by goNext
@@ -552,42 +548,47 @@ export function QuizWizard({ config }: { config: VariantConfig }) {
 
   // Hydration guard
   if (!isHydrated) {
-    return <div className="min-h-screen quiz-background" />;
+    return <div className="min-h-dvh quiz-background" />;
   }
+
+  // The partner assessment's visitors come from a partner's link, so its
+  // header does not lead into Prism's own quiz list.
+  const homeHref = config.slug === "prism-assessment" ? null : "/quiz";
 
   // Intro screen
   if (!started) {
     return (
-      <div className="min-h-screen quiz-background flex flex-col items-center justify-center px-4 relative">
-        <div className="max-w-md w-full text-center space-y-6">
-          <h1 className="text-3xl font-bold tracking-tight">
+      <WizardShell homeHref={homeHref}>
+        <div className="w-full max-w-md text-center">
+          <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-balance sm:text-4xl">
             {config.headline}
           </h1>
           {config.subtitle && (
-            <p className="text-lg text-muted-foreground">{config.subtitle}</p>
+            <p className="mt-4 text-lg leading-relaxed text-muted-foreground text-pretty">
+              {config.subtitle}
+            </p>
           )}
-          {config.estimatedTime && (
-            <div className="flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
-              <Clock className="h-4 w-4" />
-              <span>{config.estimatedTime}</span>
-            </div>
-          )}
-          <Button
-            onClick={() => setStarted(true)}
-            size="lg"
-            className={cn(
-              "h-14 px-8 text-base font-semibold rounded-xl shadow-lg",
-              "bg-[var(--quiz-gold)] hover:bg-[var(--quiz-gold-dark)]",
-              "text-[var(--quiz-text-on-gold)]"
+          <p className="mt-6 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+            {config.estimatedTime ? (
+              <>
+                <Clock className="h-4 w-4" aria-hidden="true" />
+                <span>{config.estimatedTime}</span>
+              </>
+            ) : (
+              <span className="tabular-nums">{totalSteps} questions</span>
             )}
+            <span aria-hidden="true" className="h-1 w-1 rounded-full bg-gold" />
+            <span>Free</span>
+          </p>
+          <button
+            type="button"
+            onClick={() => setStarted(true)}
+            className={cn(primaryButtonClass, "mt-8 w-full sm:w-auto sm:px-10")}
           >
             Start Assessment
-          </Button>
+          </button>
         </div>
-        <div className="absolute top-4 right-4">
-          <ModeToggle />
-        </div>
-      </div>
+      </WizardShell>
     );
   }
 
@@ -618,82 +619,43 @@ export function QuizWizard({ config }: { config: VariantConfig }) {
 
   // Loading view
   if (status === "submitting") {
-    return <QuizLoading />;
+    return <QuizLoading homeHref={homeHref} />;
   }
 
   // Wizard view
   return (
-    <div className="min-h-screen quiz-background flex flex-col">
-      {/* Header */}
-      <header className="sticky top-0 z-10 bg-background border-b pt-[env(safe-area-inset-top)]">
-        <div className="max-w-2xl mx-auto px-4 py-3 space-y-2">
-          {/* Progress bar */}
-          <div
-            className="h-2 w-full bg-muted rounded-full overflow-hidden"
-            role="progressbar"
-            aria-valuenow={step + 1}
-            aria-valuemin={1}
-            aria-valuemax={totalSteps}
-            aria-label={`Step ${step + 1} of ${totalSteps}`}
+    <WizardShell
+      homeHref={homeHref}
+      progress={(step + 1) / totalSteps}
+      // The partner assessment hides the count: 38 reads as a long way to go.
+      stepLabel={
+        config.slug === "prism-assessment"
+          ? undefined
+          : `${step + 1} of ${totalSteps}`
+      }
+      headerExtra={
+        process.env.NODE_ENV === "development" ? (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={fillTestData}
+            className="mr-1 text-xs"
           >
-            <motion.div
-              className="h-full bg-[var(--quiz-gold)] rounded-full shadow-[0_0_8px_var(--quiz-gold)]/50"
-              initial={{ width: 0 }}
-              animate={{ width: `${progressPercent}%` }}
-              transition={
-                shouldReduceMotion
-                  ? { duration: 0 }
-                  : { type: "tween", duration: 0.3, ease: "easeOut" }
-              }
-            />
-          </div>
-          <div className="flex justify-between items-center">
-            {config.slug === "prism-assessment" ? (
-              <span />
-            ) : (
-              <span className="text-sm text-muted-foreground">
-                {step + 1} of {totalSteps}
-              </span>
-            )}
-            <div className="flex items-center gap-2">
-              {process.env.NODE_ENV === "development" && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={fillTestData}
-                  className="text-xs"
-                >
-                  Fill Test
-                </Button>
-              )}
-              <ModeToggle />
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* Main content */}
-      <main className="flex-1 flex items-center justify-center px-4 py-8 overflow-hidden">
-        <StepTransition stepKey={step} direction={direction}>
-          <QuestionStep
-            config={config.questions[step]}
-            value={answers[config.questions[step].id]}
-            onChange={(v) =>
-              updateAnswer(config.questions[step].id, v)
-            }
-          />
-        </StepTransition>
-      </main>
-
-      {/* Footer navigation */}
-      <footer className="sticky bottom-0 bg-background border-t p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <div className="max-w-md mx-auto">
+            Fill Test
+          </Button>
+        ) : undefined
+      }
+      footer={
+        <>
           {error && (
-            <div className="mb-3 p-3 bg-destructive/10 text-destructive rounded-xl text-sm text-center" role="alert">
+            <div
+              className="mb-3 rounded-xl bg-destructive/10 p-3 text-center text-sm text-destructive"
+              role="alert"
+            >
               <p>{error}</p>
               {pendingSubmissionId && (
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Your answers are saved. Click retry to generate your
+                  Your answers are saved. Select Retry to generate your
                   assessment.
                 </p>
               )}
@@ -701,27 +663,23 @@ export function QuizWizard({ config }: { config: VariantConfig }) {
           )}
           <div className="flex gap-3">
             {!pendingSubmissionId && (
-              <Button
-                variant="outline"
+              <button
+                type="button"
                 onClick={goBack}
-                className="h-14 px-6 rounded-xl border-2"
+                className={secondaryButtonClass}
               >
                 Back
-              </Button>
+              </button>
             )}
-            <Button
+            <button
+              type="button"
               onClick={isLastVisibleStep ? () => handleSubmit() : goNext}
               disabled={!isCurrentStepValid}
-              className={cn(
-                "flex-1 h-14 text-base font-semibold rounded-xl shadow-lg transition-all duration-200",
-                "bg-[var(--quiz-gold)] hover:bg-[var(--quiz-gold-dark)]",
-                "text-[var(--quiz-text-on-gold)]",
-                "disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none"
-              )}
+              className={cn(primaryButtonClass, "flex-1")}
             >
               {pendingSubmissionId ? (
                 <>
-                  <RefreshCw className="h-5 w-5 mr-2" />
+                  <RefreshCw className="h-5 w-5" aria-hidden="true" />
                   Retry
                 </>
               ) : isLastVisibleStep ? (
@@ -729,10 +687,18 @@ export function QuizWizard({ config }: { config: VariantConfig }) {
               ) : (
                 "Next"
               )}
-            </Button>
+            </button>
           </div>
-        </div>
-      </footer>
-    </div>
+        </>
+      }
+    >
+      <StepTransition stepKey={step} direction={direction}>
+        <QuestionStep
+          config={config.questions[step]}
+          value={answers[config.questions[step].id]}
+          onChange={(v) => updateAnswer(config.questions[step].id, v)}
+        />
+      </StepTransition>
+    </WizardShell>
   );
 }

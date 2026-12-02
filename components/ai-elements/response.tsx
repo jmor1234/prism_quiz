@@ -13,10 +13,12 @@ export const Response = memo(
     <Streamdown
       className={cn(
         "size-full [&>*:first-child]:mt-0 [&>*:last-child]:mb-0",
-        "[&_a]:text-blue-600 [&_a]:dark:text-blue-400 [&_a]:hover:underline",
-        variant === "report" && "report-markdown",
+        variant === "report" ? "report-markdown" : "chat-markdown",
         className
       )}
+      // Link and figure styling lives in globals.css. The copy and download
+      // buttons are for code; these blocks are cause-and-effect diagrams.
+      controls={false}
       {...props}
     />
   ),
