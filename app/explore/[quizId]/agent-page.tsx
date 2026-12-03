@@ -55,7 +55,20 @@ export function AgentPage({
 
   return (
     <div className="flex h-dvh flex-col bg-background">
-      <SiteHeader width="max-w-2xl">
+      <SiteHeader
+        width="max-w-2xl"
+        // On a phone the way back to the results is an arrow before the
+        // wordmark; there is no room for it beside the booking link.
+        leading={
+          <Link
+            href={`/quiz/${variantSlug}`}
+            aria-label="Back to your results"
+            className="-ml-2 rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold sm:hidden"
+          >
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+          </Link>
+        }
+      >
         <Link
           href={`/quiz/${variantSlug}`}
           className="mr-1 hidden items-center gap-1 rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold sm:inline-flex"
