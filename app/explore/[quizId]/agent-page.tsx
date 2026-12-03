@@ -6,7 +6,8 @@ import { useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { useAgentPersistence } from "@/hooks/use-agent-persistence";
-import { SiteHeader } from "@/components/site-header";
+import { Wordmark } from "@/components/site-header";
+import { ChatHeader } from "@/components/chat/chat-header";
 import { ChatThread } from "@/components/chat/chat-thread";
 import { BookingLink } from "@/components/chat/booking-link";
 import { trackEvent } from "@/lib/tracking";
@@ -55,18 +56,26 @@ export function AgentPage({
 
   return (
     <div className="flex h-dvh flex-col bg-background">
-      <SiteHeader
-        width="max-w-2xl"
-        // On a phone the way back to the results is an arrow before the
-        // wordmark; there is no room for it beside the booking link.
-        leading={
-          <Link
-            href={`/quiz/${variantSlug}`}
-            aria-label="Back to your results"
-            className="-ml-2 rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold sm:hidden"
-          >
-            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-          </Link>
+      <ChatHeader
+        start={
+          <>
+            {/* On a phone the way back to the results is an arrow before the
+                wordmark; there is no room for it beside the booking link. */}
+            <Link
+              href={`/quiz/${variantSlug}`}
+              aria-label="Back to your results"
+              className="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold sm:hidden"
+            >
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/quiz"
+              aria-label="Prism Health assessments"
+              className="rounded-md px-2 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+            >
+              <Wordmark />
+            </Link>
+          </>
         }
       >
         <Link
@@ -80,7 +89,7 @@ export function AgentPage({
           href={bookingUrl}
           onBook={() => trackEvent(quizId, "booking_click", "agent")}
         />
-      </SiteHeader>
+      </ChatHeader>
 
       <ChatThread
         messages={messages}

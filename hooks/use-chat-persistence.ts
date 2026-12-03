@@ -36,10 +36,16 @@ export function useChatPersistence({
     };
   }, [threadId, setMessages]);
 
-  // Save when streaming completes
+  // Save when a message is sent and again when the reply completes
   useEffect(() => {
     const prev = prevStatusRef.current;
     prevStatusRef.current = status;
+
+    // Saving on send titles the thread in the sidebar straight away and
+    // keeps the message if the page is closed before the reply lands.
+    if (status === "submitted" && prev !== "submitted" && messages.length > 0) {
+      saveMessages(threadId, messages);
+    }
 
     const wasActive = prev === "streaming" || prev === "submitted";
     if (wasActive && status === "ready" && messages.length > 0) {

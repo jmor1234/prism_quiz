@@ -22,6 +22,7 @@ Every gray leans toward the gold, so borders, surfaces and text sit together.
 |---|---|---|
 | `--background` | `#FAF7F2` | `#1D1C1A` |
 | `--card` | `#FFFFFF` | `#262522` |
+| `--sidebar` | `#F3EDE4` | `#171614` |
 | `--foreground` | `#211D18` | `#F4F0E9` |
 | `--muted` | `#F1EBE2` | `#2E2C29` |
 | `--muted-foreground` | `#6E655B` | `#ABA398` |
@@ -56,7 +57,17 @@ Defined once in `components/quiz/quiz-theme.ts`:
 
 ## Citations
 
-A citation is body-colored text at body weight with a 1.5px gold underline. Hover turns the text `--gold-ink`. Result pages repeat every citation in a numbered list under the report.
+A citation is body-colored text at body weight with a 1.5px gold underline. Hover turns the text `--gold-ink`. Result pages repeat every citation in a numbered list under the report, and each chat answer has the same list behind an "N sources" pill (`components/source-list.tsx`).
+
+## Chat
+
+The chat separates its parts by tone and space, with no dividing lines.
+
+- **Sidebar:** the `--sidebar` surface, one step off the page. Rows are 36px with an 8px radius; the open conversation is a soft fill.
+- **Header:** no rule under it. Messages fade out beneath it and above the composer.
+- **Column:** messages and the composer share one 672px column, so the answer text, the visitor's bubble and the composer line up on both edges.
+- **Messages:** the visitor's message is a rounded bubble on the right in `--secondary`, at most 85% of the column. Answers are plain text on the page with 1.7 line height.
+- **Composer:** one rounded box with the send button inside it. It grows with the text. Gold border on focus; the send button is gold only when there is something to send, and becomes a stop button while a reply is arriving.
 
 ## Motion
 
@@ -67,4 +78,4 @@ A citation is body-colored text at body weight with a 1.5px gold underline. Hove
 
 ## Sticky chrome
 
-Headers and footers are `bg-background/95` with a border, and pad for the phone's safe-area insets.
+Headers and footers are `bg-background/95` with a border, and pad for the phone's safe-area insets. The chat is the exception: its header and composer have no border (see Chat).

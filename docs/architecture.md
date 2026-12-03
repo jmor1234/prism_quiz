@@ -219,7 +219,10 @@ Every public page uses the same pieces:
 - `components/wizard-shell.tsx`: header, progress line, centered step, pinned Back and Next. Used by the quizzes, the intake form and the cold-traffic assessment.
 - `components/generating-screen.tsx`: the wait screen for both generation flows.
 - `components/quiz/quiz-theme.ts`: the one definition of an answer option (`chipClass`), text fields, and primary and secondary buttons.
-- `components/chat/chat-thread.tsx`: messages, the working status line, sources and composer, shared by both chats.
+- `components/chat/chat-thread.tsx`: messages, the working status line, the sources under each answer and the composer, shared by both chats. Messages and composer sit in one column so their edges line up. Before the first message a wide screen centers the opening question with the composer under it; a phone keeps the composer at the bottom.
+- `components/chat/chat-header.tsx`: the chat's top bar. It has no rule under it; messages fade out beneath it and above the composer.
+- `components/chat/chat-sidebar.tsx`: the standalone chat's conversation list, on a surface one step off the page (`--sidebar`) instead of behind a dividing line. Threads nobody has written in are not listed. Rename and delete sit behind a row menu, and delete confirms in the row. It listens for the `THREADS_CHANGED` event that `lib/chat/thread-store.ts` fires, so a thread is titled as soon as its first message is sent.
+- `components/source-list.tsx`: the numbered list of cited studies, under a quiz result and under each chat answer.
 
 Colors are CSS custom properties in `app/globals.css`. The brand gold and cream (`--quiz-gold`, `--quiz-cream`) are fixed; the neutrals lean toward the gold in both themes. `--gold-ink` is the gold dark enough to use as text. See `PRISM_DESIGN_SYSTEM.md`. Dark mode via `next-themes`.
 
@@ -660,16 +663,10 @@ components/
 │   ├── toggle.tsx
 │   ├── toggle-group.tsx
 │   ├── dropdown-menu.tsx
-│   ├── collapsible.tsx
 │   ├── mode-toggle.tsx
 │   └── theme-provider.tsx
 ├── ai-elements/
-│   ├── conversation.tsx                Auto-scroll container
-│   ├── message.tsx                     User/assistant bubbles
 │   ├── response.tsx                    Markdown renderer (Streamdown)
-│   ├── tool-status.tsx                 One-line working status
-│   ├── sources.tsx                     Collapsible citation drawer
-│   ├── prompt-input.tsx                Text input + send/stop
 │   └── loader.tsx                      Loading spinner
 ├── assessment/
 │   ├── assessment-client.tsx           "use client" orchestrator (phase switch + layout)
@@ -681,16 +678,18 @@ components/
 │   └── assessment-result.tsx           2-paragraph report + single purchase CTA (UTM-tagged)
 ├── chat/
 │   ├── chat-thread.tsx                 Conversation shared by both chats
+│   ├── composer.tsx                    Message box with send and stop
+│   ├── chat-header.tsx                 Top bar of both chats
+│   ├── chat-sidebar.tsx                Standalone chat's conversation list
 │   └── booking-link.tsx                Header booking link
-├── site-header.tsx                     Header shared by every public page
+├── site-header.tsx                     Header shared by every other public page
+├── source-list.tsx                     Numbered list of cited studies
 ├── wizard-shell.tsx                    Frame for every question flow
-├── generating-screen.tsx               Wait screen for both generation flows
-└── chat-sidebar.tsx                    Standalone chat thread list (CRUD)
+└── generating-screen.tsx               Wait screen for both generation flows
 
 hooks/
 ├── use-agent-persistence.ts            Post-quiz IndexedDB + server persistence
-├── use-chat-persistence.ts             Standalone chat IndexedDB + server persistence
-└── use-mobile.ts                       Mobile detection
+└── use-chat-persistence.ts             Standalone chat IndexedDB + server persistence
 
 lib/
 ├── quiz/

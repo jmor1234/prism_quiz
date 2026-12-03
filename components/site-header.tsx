@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { ModeToggle } from "@/components/ui/mode-toggle";
 
-function Wordmark() {
+export function Wordmark() {
   return (
     <span className="inline-flex items-center gap-2.5" translate="no">
       <svg

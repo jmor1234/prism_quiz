@@ -11,6 +11,7 @@ import { ACCENT } from "@/components/quiz/quiz-theme";
 import { Response } from "@/components/ai-elements/response";
 import { Loader } from "@/components/ai-elements/loader";
 import { SiteHeader } from "@/components/site-header";
+import { SourceList } from "@/components/source-list";
 import { getPrismAssessmentResultUrl } from "@/lib/quiz/resultUrl";
 import type { VariantConfig } from "@/lib/quiz/types";
 
@@ -144,30 +145,7 @@ export function QuizResult({
                 <p className="mt-1 text-sm text-muted-foreground">
                   Each underlined phrase above links to one of these studies.
                 </p>
-                <ol className="mt-4 space-y-2.5">
-                  {sources.map((source, i) => (
-                    <li key={source.url} className="flex gap-3 text-sm">
-                      <span className="w-5 shrink-0 text-right tabular-nums text-muted-foreground">
-                        {i + 1}
-                      </span>
-                      <a
-                        href={source.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="min-w-0 rounded-sm leading-snug hover:text-gold-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
-                      >
-                        <span className="underline decoration-gold decoration-[1.5px] underline-offset-[3px]">
-                          {source.title}
-                        </span>
-                        {source.domain && (
-                          <span className="ml-2 whitespace-nowrap text-xs text-muted-foreground">
-                            {source.domain}
-                          </span>
-                        )}
-                      </a>
-                    </li>
-                  ))}
-                </ol>
+                <SourceList sources={sources} className="mt-4" />
               </section>
             )}
           </article>

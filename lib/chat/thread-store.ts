@@ -35,6 +35,16 @@ function getDb(): ChatDB {
   return db;
 }
 
+/** Fired on the window whenever a thread is added, removed or retitled. */
+export const THREADS_CHANGED = "prism:threads-changed";
+const notifyChanged = () => window.dispatchEvent(new Event(THREADS_CHANGED));
+
+const NEW_THREAD_TITLE = "New conversation";
+
+/** A thread nobody has written in yet. */
+export const isUntouched = (t: ThreadMeta) =>
+  t.title === NEW_THREAD_TITLE && t.updatedAt === t.createdAt;
+
 export async function createThread(): Promise<string> {
   if (typeof window === "undefined") return "";
   const id = `thr_${nanoid(12)}`;
@@ -43,13 +53,14 @@ export async function createThread(): Promise<string> {
   await d.transaction("rw", d.threads, d.messages, async () => {
     await d.threads.put({
       id,
-      title: "New conversation",
+      title: NEW_THREAD_TITLE,
       preview: "",
       createdAt: now,
       updatedAt: now,
     });
     await d.messages.put({ threadId: id, messages: [] });
   });
+  notifyChanged();
   return id;
 }
 
@@ -102,6 +113,7 @@ export async function saveMessages(
     }
     await d.messages.put({ threadId, messages });
   });
+  notifyChanged();
 }
 
 export async function loadMessages(threadId: string): Promise<UIMessage[]> {
@@ -116,6 +128,7 @@ export async function renameThread(
 ): Promise<void> {
   if (typeof window === "undefined") return;
   await getDb().threads.update(id, { title });
+  notifyChanged();
 }
 
 export async function deleteThread(id: string): Promise<void> {
@@ -125,4 +138,5 @@ export async function deleteThread(id: string): Promise<void> {
     await d.threads.delete(id);
     await d.messages.delete(id);
   });
+  notifyChanged();
 }

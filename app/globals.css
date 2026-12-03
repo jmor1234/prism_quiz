@@ -86,7 +86,9 @@
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
+  /* The chat's conversation list: one step off the page, so it reads as a
+     separate surface without a dividing line. */
+  --sidebar: #F3EDE4;
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
@@ -135,7 +137,7 @@
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: #1D1C1A;
+  --sidebar: #171614;
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.488 0.243 264.376);
   --sidebar-primary-foreground: oklch(0.985 0 0);
@@ -406,6 +408,25 @@
 .report-markdown [data-streamdown="table"] { border: 1px solid var(--border); }
 .report-markdown [data-streamdown="table-header-cell"],
 .report-markdown [data-streamdown="table-cell"] { border: 1px solid var(--border); }
+
+/* Chat typography: a conversation, so headings stay close to body size and
+   paragraphs get room to breathe. */
+.chat-markdown { line-height: 1.7; }
+.chat-markdown p { text-wrap: pretty; }
+.chat-markdown [data-streamdown="heading-1"],
+.chat-markdown [data-streamdown="heading-2"],
+.chat-markdown [data-streamdown="heading-3"],
+.chat-markdown [data-streamdown="heading-4"] {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+}
+.chat-markdown [data-streamdown="unordered-list"],
+.chat-markdown [data-streamdown="ordered-list"] { margin-left: 1.25rem; }
+.chat-markdown [data-streamdown="list-item"] { padding: 0.25rem 0 0.25rem 0.25rem; }
+.chat-markdown [data-streamdown="list-item"]::marker { color: var(--muted-foreground); }
 
 @media (max-width: 640px) {
   .report-markdown { font-size: 1rem; line-height: 1.7; }
