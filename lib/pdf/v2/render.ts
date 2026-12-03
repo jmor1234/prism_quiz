@@ -44,10 +44,16 @@ function renderCoverPage(meta: MetaT): string {
       <h1 class="cover-title">Your Health<br/>Assessment</h1>
       <div class="cover-tagline">${esc(meta.tagline)}</div>
       <div class="cover-meta">
-        <div><div class="label">Name</div><div class="value">${esc(meta.clientShortName || "—")}</div></div>
+        ${
+          // The condition quizzes are anonymous: leave the name out rather
+          // than print an empty field. (Differs from prism_reports, where a
+          // report always has a client.)
+          meta.clientShortName
+            ? `<div><div class="label">Name</div><div class="value">${esc(meta.clientShortName)}</div></div>`
+            : ""
+        }
         <div><div class="label">Completed</div><div class="value">${esc(meta.reportDate)}</div></div>
         <div><div class="label">Prepared By</div><div class="value">${esc(meta.preparedBy)}</div></div>
-        <div></div>
       </div>
       <div class="cover-foot">
         <div><div class="label">Analysis Framework</div><div class="value">${esc(meta.analysisFramework)}</div></div>

@@ -1,16 +1,19 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import {
-  Search,
-  RefreshCw,
-  LogOut,
-  ChevronDown,
-  ChevronRight,
-  ExternalLink,
-} from "lucide-react";
+import { ChevronRight, ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+  AdminEmpty,
+  AdminFrame,
+  AdminList,
+  AdminLogin,
+  AdminSearch,
+  adminDetailClass,
+  adminLabelClass,
+  adminPanelClass,
+  adminRowClass,
+} from "@/components/admin/admin-ui";
 import { Response } from "@/components/ai-elements/response";
 import type { IntakeStep } from "@/app/api/assessment/types";
 import { ASSESSMENT_QUESTIONS } from "@/components/assessment/use-assessment-wizard";
@@ -90,22 +93,22 @@ function IntakeStepsDisplay({ steps }: { steps: IntakeStep[] }) {
           return (
             <div
               key={i}
-              className="rounded-lg border border-blue-500/20 bg-blue-500/5 p-3 space-y-2"
+              className="space-y-2 rounded-xl bg-background p-4"
             >
               <div className="flex items-center gap-2">
                 <span
                   className={cn(
                     "inline-block px-2 py-0.5 text-xs rounded-full font-medium",
                     continued
-                      ? "bg-green-500/10 text-green-600 dark:text-green-400 border border-green-500/20"
-                      : "bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20"
+                      ? "bg-green-500/10 text-green-700 dark:text-green-400"
+                      : "bg-orange-500/10 text-orange-700 dark:text-orange-400"
                   )}
                 >
                   {continued ? "Continued for deeper questions" : "Skipped to assessment"}
                 </span>
               </div>
               {step.freeText.trim() && (
-                <p className="text-sm text-muted-foreground italic pl-3 border-l-2 border-blue-500/30">
+                <p className="border-l-2 border-gold/50 pl-3 text-sm italic text-muted-foreground">
                   {step.freeText}
                 </p>
               )}
@@ -123,7 +126,7 @@ function IntakeStepsDisplay({ steps }: { steps: IntakeStep[] }) {
                 {step.selectedOptions.map((opt) => (
                   <span
                     key={opt}
-                    className="inline-block px-2.5 py-0.5 text-xs rounded-full bg-[var(--quiz-gold)]/10 text-[var(--quiz-gold-dark)] border border-[var(--quiz-gold)]/30"
+                    className="inline-block rounded-full bg-gold/15 px-2.5 py-0.5 text-xs text-gold-ink"
                   >
                     {resolveOptionLabel(step.question, opt)}
                   </span>
@@ -142,106 +145,91 @@ function IntakeStepsDisplay({ steps }: { steps: IntakeStep[] }) {
   );
 }
 
-function EntryRow({
-  entry,
-  index,
-}: {
-  entry: AssessmentEntry;
-  index: number;
-}) {
+function EntryRow({ entry }: { entry: AssessmentEntry }) {
   const [expanded, setExpanded] = useState(false);
-  const shouldReduceMotion = useReducedMotion();
   const clicks = bookingClickCount(entry.engagement);
 
   return (
-    <motion.div
-      initial={shouldReduceMotion ? {} : { opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={
-        shouldReduceMotion ? { duration: 0 } : { delay: index * 0.03 }
-      }
-      className="border rounded-lg overflow-hidden"
-    >
+    <div>
       <button
         type="button"
         onClick={() => setExpanded(!expanded)}
-        className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-muted/50 transition-colors"
+        aria-expanded={expanded}
+        className={adminRowClass}
       >
-        {expanded ? (
-          <ChevronDown className="w-4 h-4 shrink-0 text-muted-foreground" />
-        ) : (
-          <ChevronRight className="w-4 h-4 shrink-0 text-muted-foreground" />
-        )}
+        <ChevronRight
+          className={cn(
+            "size-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none",
+            expanded && "rotate-90"
+          )}
+          aria-hidden="true"
+        />
 
-        <span className="font-medium text-sm truncate flex-1">
+        <span
+          className={cn(
+            "flex-1 truncate text-[15px]",
+            entry.name ? "font-medium" : "text-muted-foreground"
+          )}
+        >
           {entry.name || "Anonymous"}
         </span>
 
         {clicks > 0 && (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-green-500/10 text-green-600 dark:text-green-400 border border-green-500/20">
-            <ExternalLink className="w-3 h-3" />
+          <span className="inline-flex items-center gap-1 rounded-full bg-green-500/10 px-2.5 py-0.5 text-xs text-green-700 dark:text-green-400">
+            <ExternalLink className="size-3" aria-hidden="true" />
             Clicked to landing page
           </span>
         )}
 
-        <span className="text-xs text-muted-foreground shrink-0">
+        <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
           {formatDate(entry.createdAt)}
         </span>
 
-        <span className="text-xs text-muted-foreground font-mono shrink-0">
+        <span className="hidden shrink-0 font-mono text-xs text-muted-foreground sm:inline">
           {shortId(entry.id)}
         </span>
       </button>
 
       {expanded && (
-        <div className="px-4 pb-4 space-y-6 border-t">
-          {/* Intake responses */}
-          <div className="pt-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-              Intake Responses
-            </h3>
+        <div className={adminDetailClass}>
+          <section className="space-y-3">
+            <h3 className={adminLabelClass}>Intake responses</h3>
             <IntakeStepsDisplay steps={entry.steps} />
-          </div>
+          </section>
 
-          {/* Assessment report */}
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-              Assessment Report
-            </h3>
+          <section className="space-y-3">
+            <h3 className={adminLabelClass}>Assessment report</h3>
             {entry.report ? (
-              <div className="rounded-lg border bg-card p-4">
+              <div className={adminPanelClass}>
                 <Response variant="report">{entry.report}</Response>
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground italic">
+              <p className="text-sm italic text-muted-foreground">
                 No report generated
               </p>
             )}
-          </div>
+          </section>
 
-          {/* Engagement */}
           {entry.engagement && entry.engagement.events.length > 0 && (
-            <div>
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-                Engagement
-              </h3>
+            <section className="space-y-3">
+              <h3 className={adminLabelClass}>Engagement</h3>
               <div className="space-y-1">
                 {entry.engagement.events.map((event, i) => (
                   <div
                     key={i}
                     className="flex items-center gap-2 text-xs text-muted-foreground"
                   >
-                    <ExternalLink className="w-3 h-3" />
+                    <ExternalLink className="size-3" aria-hidden="true" />
                     <span>{event.type === "pdf_download" ? "PDF download" : "Booking click"}</span>
                     <span>{formatDate(event.timestamp)}</span>
                   </div>
                 ))}
               </div>
-            </div>
+            </section>
           )}
         </div>
       )}
-    </motion.div>
+    </div>
   );
 }
 
@@ -364,124 +352,75 @@ export default function AdminAssessmentsPage() {
 
   if (authState === "unauthenticated") {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center px-4">
-        <div className="w-full max-w-sm space-y-4">
-          <h1 className="text-xl font-bold text-center">
-            Assessment Admin
-          </h1>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && password) handleLogin();
-            }}
-            placeholder="Admin password"
-            className="w-full px-4 py-2.5 rounded-lg border bg-card text-sm"
-          />
-          <button
-            type="button"
-            onClick={handleLogin}
-            disabled={!password}
-            className="w-full px-4 py-2.5 rounded-lg bg-foreground text-background text-sm font-medium disabled:opacity-50"
-          >
-            Login
-          </button>
-        </div>
-      </div>
+      <AdminLogin
+        password={password}
+        onPasswordChange={setPassword}
+        onSubmit={handleLogin}
+      />
     );
   }
 
   // --- Main view ---
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold">Assessment Submissions</h1>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleRefresh}
-              disabled={loading}
-              className="p-2 rounded-lg hover:bg-muted transition-colors disabled:opacity-50"
-            >
-              <RefreshCw
-                className={cn("w-4 h-4", loading && "animate-spin")}
-              />
-            </button>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="p-2 rounded-lg hover:bg-muted transition-colors"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
-          </div>
+    <AdminFrame
+      section="assessments"
+      onRefresh={handleRefresh}
+      refreshing={loading}
+      onLogout={handleLogout}
+      toolbar={
+        <AdminSearch
+          value={searchInput}
+          onChange={setSearchInput}
+          busy={loading && !!activeSearch}
+        />
+      }
+    >
+      {error && (
+        <div
+          className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive"
+          role="alert"
+        >
+          {error}
         </div>
+      )}
 
-        {/* Search */}
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <input
-            type="text"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search by name..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-lg border bg-card text-sm"
-          />
-        </div>
-
-        {/* Error */}
-        {error && (
-          <div className="p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
-            {error}
-          </div>
-        )}
-
-        {/* Search result count */}
-        {activeSearch && !loading && (
-          <p className="text-sm text-muted-foreground">
-            Found {entries.length} result{entries.length !== 1 ? "s" : ""} for
-            &ldquo;{activeSearch}&rdquo;
-          </p>
-        )}
-
-        {/* Entries */}
-        <div className="space-y-2">
-          {entries.map((entry, i) => (
-            <EntryRow key={entry.id} entry={entry} index={i} />
+      {entries.length > 0 && (
+        <AdminList>
+          {entries.map((entry) => (
+            <EntryRow key={entry.id} entry={entry} />
           ))}
+        </AdminList>
+      )}
 
-          {!loading && entries.length === 0 && (
-            <p className="text-center text-sm text-muted-foreground py-8">
-              No assessment submissions yet
-            </p>
-          )}
+      {!loading && entries.length === 0 && (
+        <AdminEmpty>
+          {activeSearch
+            ? `No submissions found for "${activeSearch}"`
+            : "No assessment submissions yet"}
+        </AdminEmpty>
+      )}
+
+      {nextCursor && !activeSearch && (
+        <div className="text-center">
+          <button
+            type="button"
+            onClick={() => fetchEntries(nextCursor)}
+            disabled={loading}
+            className="h-10 rounded-full border border-input bg-card px-6 text-sm font-medium transition-colors hover:border-gold disabled:opacity-50"
+          >
+            {loading ? "Loading…" : "Load more"}
+          </button>
         </div>
+      )}
 
-        {/* Load more */}
-        {nextCursor && !activeSearch && (
-          <div className="text-center">
-            <button
-              type="button"
-              onClick={() => fetchEntries(nextCursor)}
-              disabled={loading}
-              className="px-6 py-2 rounded-lg border text-sm font-medium hover:bg-muted transition-colors disabled:opacity-50"
-            >
-              {loading ? "Loading..." : "Load More"}
-            </button>
-          </div>
-        )}
-
-        {/* Count */}
-        {entries.length > 0 && !nextCursor && !activeSearch && (
-          <p className="text-center text-xs text-muted-foreground">
-            {entries.length} submission{entries.length !== 1 ? "s" : ""} loaded
-          </p>
-        )}
-      </div>
-    </div>
+      {entries.length > 0 && (
+        <p className="text-center text-sm text-muted-foreground">
+          {activeSearch
+            ? `Found ${entries.length} result${entries.length !== 1 ? "s" : ""} for "${activeSearch}"`
+            : `Showing ${entries.length} submission${entries.length !== 1 ? "s" : ""}${!nextCursor ? " (all loaded)" : ""}`}
+        </p>
+      )}
+    </AdminFrame>
   );
 }

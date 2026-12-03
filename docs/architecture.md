@@ -8,7 +8,7 @@ A config-driven health assessment platform with three pillars:
 - **Assessment flow** (`/assessment`) — cold traffic from paid ads, 5-question intake, brief personalized 2-paragraph assessment, direct purchase CTA. Separate Redis database via `UPSTASH_ASSESSMENT_REDIS_REST_URL`.
 - **Partner assessment** (`/quiz/prism-assessment`) — extended 38-question deep health intake with fully isolated storage namespace (`bestlife-*` keys, same Redis instance) and dedicated admin (`/admin/best-life-harbor`). Reuses the same `/api/quiz` route, prompt scaffolding, Exa tools, and 3-tier caching as standard variants — the route branches storage by variant. No chat handoff in v1.
 
-**Stack:** Next.js 15 (App Router), TypeScript, TailwindCSS v4, Framer Motion, Claude Sonnet 5.5 (adaptive thinking, medium effort), AI SDK v6, Exa (search type `lite`), Claude Haiku 5.5 (extraction), Upstash Redis, Puppeteer (PDF), Dexie (IndexedDB)
+**Stack:** Next.js 15 (App Router), TypeScript, TailwindCSS v4, Claude Sonnet 5.5 (adaptive thinking, medium effort), AI SDK v6, Exa (search type `lite`), Claude Haiku 5.5 (extraction), Upstash Redis, Puppeteer (PDF), Dexie (IndexedDB)
 
 ---
 
@@ -208,15 +208,17 @@ The central state machine. Driven entirely by `VariantConfig`:
 - **Retry:** if submission fails, stores `submissionId` in localStorage for retry
 - **Persistence:** variant-scoped localStorage (`prism-quiz:{variant}`)
 - **Dev tools:** "Fill Test" button generates random valid data per question type and lands on the last visible step
-- **Progress UI:** `WizardShell` draws a gold progress line under the shared header and an "X of N" label beside the header controls. The partner assessment hides the label (long quiz; a raw count discourages completion): the wizard passes no `stepLabel` when `config.slug === "prism-assessment"`.
-- **Animation:** Step transitions use `react-transition-group` + CSS (`step-transition.tsx`). The progress line is a CSS `scaleX` transition. No Framer Motion on any public page; the admin dashboards still use it. `prefers-reduced-motion` is respected throughout.
+- **Progress UI:** `WizardShell` draws a thin gold progress line along the top edge of the screen and an "X of N" label beside the header controls. The partner assessment hides the label (long quiz; a raw count discourages completion): the wizard passes no `stepLabel` when `config.slug === "prism-assessment"`.
+- **Animation:** Step transitions use `react-transition-group` + CSS (`step-transition.tsx`). The progress line is a CSS `scaleX` transition. The app does not use Framer Motion anywhere. `prefers-reduced-motion` is respected throughout.
 
 ### Shared frame and styling
 
 Every public page uses the same pieces:
 
-- `components/site-header.tsx`: wordmark, page actions, theme toggle. `homeHref` is null on the partner assessment and the cold-traffic assessment, whose visitors should not be routed into the quiz list.
-- `components/wizard-shell.tsx`: header, progress line, centered step, pinned Back and Next. Used by the quizzes, the intake form and the cold-traffic assessment.
+- `components/site-header.tsx`: wordmark at the left edge, page actions and theme toggle at the right. It has no background or rule and scrolls with the page, so the wordmark sits in the same place on every screen. `homeHref` is null on the partner assessment and the cold-traffic assessment, whose visitors should not be routed into the quiz list.
+- `components/wizard-shell.tsx`: progress line, header, centered step, and Back and Next pinned to the bottom with no bar or rule (a long step fades out behind them). Used by the quizzes, the intake form and the cold-traffic assessment.
+- `components/status-screen.tsx`: the full-page message behind `app/error.tsx`, `app/assessment/error.tsx` and `app/not-found.tsx`. `app/global-error.tsx` is styled inline because the site's stylesheet may not have loaded when it shows.
+- `components/admin/admin-ui.tsx`: the admin frame with its three sections, the sign-in screen, search, tabs and list styling. `components/admin/submission.tsx`: one quiz submission as a row and what it opens to (answers, assessment, engagement, transcript), shared by the condition-quiz and partner admin pages.
 - `components/generating-screen.tsx`: the wait screen for both generation flows.
 - `components/quiz/quiz-theme.ts`: the one definition of an answer option (`chipClass`), text fields, and primary and secondary buttons.
 - `components/chat/chat-thread.tsx`: messages, the working status line, the sources under each answer and the composer, shared by both chats. Messages and composer sit in one column so their edges line up. Before the first message a wide screen centers the opening question with the composer under it; a phone keeps the composer at the bottom.
@@ -657,7 +659,6 @@ components/
 │       └── yes-no-with-text-question.tsx          (toggle + conditional textarea on Yes/Unsure)
 ├── ui/                                 Radix UI primitives + shadcn
 │   ├── button.tsx
-│   ├── input.tsx
 │   ├── textarea.tsx
 │   ├── slider.tsx
 │   ├── toggle.tsx
@@ -682,8 +683,12 @@ components/
 │   ├── chat-header.tsx                 Top bar of both chats
 │   ├── chat-sidebar.tsx                Standalone chat's conversation list
 │   └── booking-link.tsx                Header booking link
-├── site-header.tsx                     Header shared by every other public page
+├── admin/
+│   ├── admin-ui.tsx                    Admin frame, sign-in, search, tabs, list styling
+│   └── submission.tsx                  A quiz submission: row, answers, engagement, transcript
+├── site-header.tsx                     Header shared by every page outside the chat
 ├── source-list.tsx                     Numbered list of cited studies
+├── status-screen.tsx                   Error and not-found screens
 ├── wizard-shell.tsx                    Frame for every question flow
 └── generating-screen.tsx               Wait screen for both generation flows
 
