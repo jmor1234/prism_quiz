@@ -1,0 +1,5 @@
+# Text files are stored and checked out with LF line endings on every
+# platform, so a Windows checkout does not produce line-ending-only diffs.
+* text=auto eol=lf
+*.png binary
+*.ico binary
