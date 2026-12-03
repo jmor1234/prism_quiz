@@ -32,7 +32,7 @@ export function GeneratingScreen({
 
   return (
     <div className="flex min-h-dvh flex-col quiz-background">
-      <SiteHeader homeHref={homeHref} width="max-w-3xl" />
+      <SiteHeader homeHref={homeHref} />
       <main className="flex flex-1 flex-col items-center justify-center px-6 pb-16 text-center">
         <div
           className="h-12 w-12 rounded-full border-[3px] border-gold/25 border-t-gold motion-safe:animate-spin motion-reduce:border-gold"

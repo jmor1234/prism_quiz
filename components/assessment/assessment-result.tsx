@@ -36,7 +36,7 @@ export function AssessmentResult({
   return (
     <div className="flex min-h-dvh flex-col quiz-background">
       {/* One next step on this page, so the header does not link away. */}
-      <SiteHeader homeHref={null} width="max-w-3xl" />
+      <SiteHeader homeHref={null} />
 
       <main className="flex-1 px-5 pb-20 pt-10 sm:px-6 sm:pt-14">
         <div className="mx-auto max-w-[38rem] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-500">

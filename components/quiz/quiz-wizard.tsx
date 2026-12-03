@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Clock, RefreshCw } from "lucide-react";
+import { ArrowLeft, Clock, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   getQuizStorage,
@@ -11,7 +11,7 @@ import {
 import { captureUTMParams } from "@/lib/utmStorage";
 import { Button } from "@/components/ui/button";
 import { WizardShell } from "@/components/wizard-shell";
-import { primaryButtonClass, secondaryButtonClass } from "./quiz-theme";
+import { ghostButtonClass, primaryButtonClass } from "./quiz-theme";
 import { StepTransition } from "@/components/assessment/step-transition";
 import { QuestionStep } from "./question-step";
 import { QuizLoading } from "./quiz-loading";
@@ -583,7 +583,7 @@ export function QuizWizard({ config }: { config: VariantConfig }) {
           <button
             type="button"
             onClick={() => setStarted(true)}
-            className={cn(primaryButtonClass, "mt-8 w-full sm:w-auto sm:px-10")}
+            className={cn(primaryButtonClass, "mt-9 w-full sm:w-auto sm:px-10")}
           >
             Start Assessment
           </button>
@@ -661,13 +661,14 @@ export function QuizWizard({ config }: { config: VariantConfig }) {
               )}
             </div>
           )}
-          <div className="flex gap-3">
+          <div className="flex items-center gap-2">
             {!pendingSubmissionId && (
               <button
                 type="button"
                 onClick={goBack}
-                className={secondaryButtonClass}
+                className={ghostButtonClass}
               >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 Back
               </button>
             )}

@@ -16,7 +16,7 @@ import { getPrismAssessmentResultUrl } from "@/lib/quiz/resultUrl";
 import type { VariantConfig } from "@/lib/quiz/types";
 
 const secondaryAction = cn(
-  "inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border bg-card px-4",
+  "inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-input bg-card px-5",
   "text-sm font-medium",
   "transition-[border-color,background-color] duration-200",
   "hover:border-gold/60 hover:bg-gold/[0.08]",
@@ -122,13 +122,13 @@ export function QuizResult({
     <div className="min-h-screen quiz-background flex flex-col">
       <SiteHeader homeHref={isPrismAssessment ? null : "/quiz"} />
 
-      <main className="flex-1 px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
+      <main className="flex-1 px-4 pb-24 pt-6 sm:px-6 sm:pt-10">
         <div className="mx-auto max-w-[44rem] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-500">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-ink">
             {variant.name}
           </p>
 
-          <article className="mt-4 rounded-2xl border bg-card px-5 py-7 shadow-[0_1px_2px_rgb(61_50_37/0.05),0_12px_32px_-12px_rgb(61_50_37/0.12)] sm:px-10 sm:py-10 dark:shadow-none">
+          <article className="mt-5 rounded-3xl bg-card px-5 py-8 shadow-[0_1px_2px_rgb(61_50_37/0.04),0_16px_40px_-16px_rgb(61_50_37/0.14)] sm:px-12 sm:py-12 dark:shadow-none">
             <Response variant="report">{result.report}</Response>
 
             {sources.length > 0 && (
@@ -151,7 +151,7 @@ export function QuizResult({
           </article>
 
           {/* Next step */}
-          <section className="mt-8 rounded-2xl border border-gold/40 bg-gold/[0.08] px-5 py-6 sm:px-8 sm:py-8">
+          <section className="mt-6 rounded-3xl bg-gold/[0.12] px-5 py-7 sm:px-12 sm:py-10">
             <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-balance">
               Talk through your results with our team
             </h2>
@@ -173,9 +173,9 @@ export function QuizResult({
                 );
               }}
               className={cn(
-                "mt-5 flex h-14 w-full items-center justify-center gap-2.5 rounded-xl px-6",
-                "text-base font-semibold shadow-sm",
-                "transition-[background-color,box-shadow] duration-200 hover:shadow-md",
+                "mt-6 inline-flex h-13 w-full items-center justify-center gap-2.5 rounded-full px-6 sm:w-auto sm:px-8",
+                "text-base font-semibold",
+                "transition-colors duration-200",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                 ACCENT.base,
                 ACCENT.text
@@ -187,7 +187,7 @@ export function QuizResult({
           </section>
 
           {/* Secondary actions */}
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
             {!isPrismAssessment && (
               <Link
                 href={`/explore/${result.id}`}

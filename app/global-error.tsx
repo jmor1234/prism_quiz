@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { AlertTriangle } from "lucide-react";
 
+// Shown when the root layout itself fails, so the site's stylesheet and
+// fonts may not have loaded. Everything here is styled inline.
 export default function GlobalError({
   error,
   reset,
@@ -12,43 +12,64 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    // Log the error to an error reporting service
     console.error("Global error:", error);
   }, [error]);
 
   return (
     <html lang="en">
-      <body>
-        <div className="flex min-h-screen items-center justify-center px-4">
-          <div className="mx-auto max-w-md text-center">
-            <div className="mb-6 flex justify-center">
-              <div className="rounded-full bg-red-100 p-4 dark:bg-red-900/20">
-                <AlertTriangle className="h-8 w-8 text-red-600 dark:text-red-400" />
-              </div>
-            </div>
-
-            <h1 className="mb-2 text-2xl font-semibold">Critical Error</h1>
-
-            <p className="mb-6 text-gray-600 dark:text-gray-400">
-              A critical error occurred and the application couldn&apos;t recover. Please refresh the page.
-            </p>
-
-            <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-              <Button
-                onClick={reset}
-                className="bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200"
-              >
-                Try again
-              </Button>
-              <Button
-                onClick={() => window.location.reload()}
-                variant="outline"
-                className="border-gray-300 dark:border-gray-700"
-              >
-                Refresh page
-              </Button>
-            </div>
-          </div>
+      <body
+        style={{
+          margin: 0,
+          minHeight: "100dvh",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: 24,
+          background: "#FAF7F2",
+          color: "#211D18",
+          fontFamily:
+            'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+        }}
+      >
+        <div style={{ maxWidth: 420, textAlign: "center" }}>
+          <h1
+            style={{
+              margin: 0,
+              fontFamily: 'Georgia, "Times New Roman", serif',
+              fontSize: 30,
+              lineHeight: 1.2,
+            }}
+          >
+            Something went wrong
+          </h1>
+          <p
+            style={{
+              margin: "16px 0 0",
+              fontSize: 16,
+              lineHeight: 1.6,
+              color: "#6E655B",
+            }}
+          >
+            The page could not load. Trying again usually fixes it.
+          </p>
+          <button
+            type="button"
+            onClick={reset}
+            style={{
+              marginTop: 32,
+              height: 48,
+              padding: "0 28px",
+              border: 0,
+              borderRadius: 999,
+              background: "#C9A36A",
+              color: "#3D3225",
+              fontSize: 15,
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
+          >
+            Try again
+          </button>
         </div>
       </body>
     </html>

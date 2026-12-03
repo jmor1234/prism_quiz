@@ -5,8 +5,9 @@ import { SiteHeader } from "@/components/site-header";
 
 /**
  * The frame around every question flow (the quizzes and the cold-traffic
- * assessment): shared header, a progress line directly under it, the step
- * centered in the remaining space, and the navigation pinned to the bottom.
+ * assessment): a progress line along the top edge of the screen, the shared
+ * header, the step centered in the remaining space, and the navigation
+ * pinned to the bottom so Next stays in one place from step to step.
  */
 export function WizardShell({
   homeHref,
@@ -32,7 +33,23 @@ export function WizardShell({
 
   return (
     <div className="flex min-h-dvh flex-col quiz-background">
-      <SiteHeader homeHref={homeHref} width="max-w-3xl" className="border-b-0">
+      {percent !== undefined && (
+        <div
+          className="fixed inset-x-0 top-0 z-30 h-[3px]"
+          role="progressbar"
+          aria-label="Assessment progress"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percent}
+        >
+          <div
+            className="h-full origin-left rounded-r-full bg-gold transition-transform duration-300 ease-out motion-reduce:transition-none"
+            style={{ transform: `scaleX(${percent / 100})` }}
+          />
+        </div>
+      )}
+
+      <SiteHeader homeHref={homeHref}>
         {headerExtra}
         {stepLabel && (
           <span className="mr-1 text-sm tabular-nums text-muted-foreground">
@@ -41,32 +58,13 @@ export function WizardShell({
         )}
       </SiteHeader>
 
-      {/* Progress line. It replaces the header's bottom border, and stays as
-          an empty track on non-step screens so the layout does not jump. */}
-      <div
-        className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 h-[3px] bg-border"
-        {...(percent !== undefined && {
-          role: "progressbar",
-          "aria-label": "Assessment progress",
-          "aria-valuemin": 0,
-          "aria-valuemax": 100,
-          "aria-valuenow": percent,
-        })}
-      >
-        {percent !== undefined && (
-          <div
-            className="h-full origin-left bg-gold transition-transform duration-300 ease-out motion-reduce:transition-none"
-            style={{ transform: `scaleX(${percent / 100})` }}
-          />
-        )}
-      </div>
-
-      <main className="flex flex-1 items-center justify-center overflow-x-hidden px-4 py-10 sm:px-6">
+      <main className="flex flex-1 items-center justify-center overflow-x-hidden px-4 py-8 sm:px-6">
         {children}
       </main>
 
       {footer && (
-        <footer className="sticky bottom-0 z-10 border-t bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6">
+        // No rule above the navigation: a long step fades out behind it.
+        <footer className="sticky bottom-0 z-10 bg-gradient-to-t from-background from-70% to-transparent px-4 pt-8 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-8">
           <div className="mx-auto max-w-md">{footer}</div>
         </footer>
       )}

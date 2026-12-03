@@ -17,8 +17,14 @@ export function SliderQuestion({
     <div className="space-y-8">
       <h2 className={questionClass}>{config.question}</h2>
       {config.hint && <p className={hintClass}>{config.hint}</p>}
-      <div className="space-y-4">
-        <div className="space-y-2">
+      <div className="space-y-6">
+        <p
+          className="text-center text-5xl font-semibold tabular-nums text-foreground"
+          aria-hidden="true"
+        >
+          {value}
+        </p>
+        <div className="space-y-3">
           <Slider
             value={[value]}
             onValueChange={([v]) => onChange(v)}
@@ -34,14 +40,6 @@ export function SliderQuestion({
             <span className="text-sm text-muted-foreground">
               {config.highLabel}
             </span>
-          </div>
-        </div>
-        <div className="flex justify-center">
-          <div className="relative inline-block">
-            <span className="text-5xl font-bold tabular-nums text-foreground">
-              {value}
-            </span>
-            <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-12 h-1 rounded-full bg-[var(--quiz-gold)]" />
           </div>
         </div>
       </div>

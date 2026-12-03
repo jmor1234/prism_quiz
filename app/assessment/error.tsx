@@ -1,5 +1,10 @@
 "use client";
 
+import { StatusScreen } from "@/components/status-screen";
+import { primaryButtonClass } from "@/components/quiz/quiz-theme";
+
+// Visitors here arrive from an ad, so this screen offers a retry and no
+// link into the rest of the site.
 export default function AssessmentError({
   reset,
 }: {
@@ -7,19 +12,14 @@ export default function AssessmentError({
   reset: () => void;
 }) {
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
-      <div className="text-center space-y-4">
-        <p className="text-lg font-medium">Something went wrong</p>
-        <p className="text-sm text-muted-foreground">
-          Please try again or refresh the page.
-        </p>
-        <button
-          onClick={reset}
-          className="text-sm underline underline-offset-2 text-muted-foreground hover:text-foreground transition-colors"
-        >
-          Try again
-        </button>
-      </div>
-    </div>
+    <StatusScreen
+      homeHref={null}
+      title="Something went wrong"
+      message="This page hit an unexpected problem. Trying again usually fixes it."
+    >
+      <button type="button" onClick={reset} className={primaryButtonClass}>
+        Try again
+      </button>
+    </StatusScreen>
   );
 }

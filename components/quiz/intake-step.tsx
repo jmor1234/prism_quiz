@@ -1,12 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { WizardShell } from "@/components/wizard-shell";
 import {
   fieldClass,
   primaryButtonClass,
-  secondaryButtonClass,
+  ghostButtonClass,
 } from "@/components/quiz/quiz-theme";
 import { suggestEmailFix } from "@/lib/quiz/emailHints";
 import type { VariantConfig } from "@/lib/quiz/types";
@@ -128,12 +129,9 @@ export function IntakeStep({
           </div>
         </div>
 
-        <div className="flex gap-3 pt-2">
-          <button
-            type="button"
-            onClick={onBack}
-            className={secondaryButtonClass}
-          >
+        <div className="flex items-center gap-2 pt-3">
+          <button type="button" onClick={onBack} className={ghostButtonClass}>
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back
           </button>
           <button

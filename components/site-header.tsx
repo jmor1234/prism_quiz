@@ -25,8 +25,10 @@ export function Wordmark() {
 }
 
 /**
- * The one header every public page shares: wordmark on the left, page
- * actions and the theme toggle on the right.
+ * The header every page outside the chat shares: wordmark at the left edge,
+ * page actions and the theme toggle at the right. It has no background or
+ * rule and scrolls with the page, so the wordmark sits in the same place on
+ * every screen.
  *
  * `homeHref` is null on the partner assessment, whose visitors arrive from a
  * partner's link and should not be routed into Prism's own quiz list.
@@ -36,28 +38,16 @@ export function SiteHeader({
   leading,
   children,
   className,
-  width = "max-w-5xl",
 }: {
   homeHref?: string | null;
   /** Rendered before the wordmark, e.g. a menu button. */
   leading?: ReactNode;
   children?: ReactNode;
   className?: string;
-  width?: string;
 }) {
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-20 border-b bg-background/95 pt-[env(safe-area-inset-top)]",
-        className
-      )}
-    >
-      <div
-        className={cn(
-          "mx-auto flex h-14 items-center justify-between gap-4 px-4 sm:px-6",
-          width
-        )}
-      >
+    <header className={cn("pt-[env(safe-area-inset-top)]", className)}>
+      <div className="flex h-14 items-center justify-between gap-4 px-4 sm:px-6">
         <div className="flex items-center gap-2">
           {leading}
           {homeHref ? (

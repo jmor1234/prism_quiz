@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
-import { RefreshCw } from "lucide-react";
+import { ArrowLeft, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   primaryButtonClass,
-  secondaryButtonClass,
+  ghostButtonClass,
 } from "@/components/quiz/quiz-theme";
 import { WizardShell } from "@/components/wizard-shell";
 import { captureUTMParams } from "@/lib/utmStorage";
@@ -59,12 +59,13 @@ export function AssessmentClient({ bookingUrl }: { bookingUrl: string }) {
       }
       footer={
         answering ? (
-          <div className="flex gap-3">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={wizard.back}
-              className={secondaryButtonClass}
+              className={ghostButtonClass}
             >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               Back
             </button>
             <button

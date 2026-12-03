@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getLatestThread, createThread } from "@/lib/chat/thread-store";
-import { Loader2 } from "lucide-react";
 
 export default function ChatRedirectPage() {
   const router = useRouter();
@@ -25,9 +24,16 @@ export default function ChatRedirectPage() {
   }, [ready, router]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center" role="status" aria-live="polite">
-      <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-      <span className="sr-only">Loading chat...</span>
+    <div
+      className="flex min-h-dvh items-center justify-center bg-background"
+      role="status"
+      aria-live="polite"
+    >
+      <div
+        className="size-8 rounded-full border-2 border-gold/25 border-t-gold motion-safe:animate-spin"
+        aria-hidden="true"
+      />
+      <span className="sr-only">Opening your conversations…</span>
     </div>
   );
 }
