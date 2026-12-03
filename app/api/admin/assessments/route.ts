@@ -6,24 +6,13 @@ import {
   searchAssessmentResults,
 } from "@/server/assessmentResults";
 import { getAssessmentEngagementBatch } from "@/server/assessmentEngagement";
+import { rejectUnlessAdmin } from "@/server/adminAuth";
 
 export async function GET(request: NextRequest) {
-  const adminPassword = process.env.ADMIN_PASSWORD;
-
-  if (!adminPassword) {
-    console.error("[Admin Assessments] ADMIN_PASSWORD not set");
-    return NextResponse.json(
-      { error: "Admin access not configured" },
-      { status: 500 }
-    );
-  }
+  const rejected = rejectUnlessAdmin(request);
+  if (rejected) return rejected;
 
   const { searchParams } = new URL(request.url);
-  const providedKey = searchParams.get("key");
-
-  if (!providedKey || providedKey !== adminPassword) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
 
   try {
     const limitParam = searchParams.get("limit");

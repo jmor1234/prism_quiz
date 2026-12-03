@@ -11,26 +11,17 @@ import {
 } from "@/server/quizEngagement";
 import { getVariant } from "@/lib/quiz/variants";
 import { formatAnswers } from "@/lib/quiz/formatAnswers";
+import { rejectUnlessAdmin } from "@/server/adminAuth";
 
 export const maxDuration = 30;
 
 export async function POST(request: NextRequest) {
-  const adminPassword = process.env.ADMIN_PASSWORD;
-
-  if (!adminPassword) {
-    return NextResponse.json(
-      { error: "Admin access not configured" },
-      { status: 500 }
-    );
-  }
+  const rejected = rejectUnlessAdmin(request);
+  if (rejected) return rejected;
 
   try {
     const body = await request.json();
-    const { quizId, key } = body as { quizId?: string; key?: string };
-
-    if (!key || key !== adminPassword) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const { quizId } = body as { quizId?: string };
 
     if (!quizId || typeof quizId !== "string") {
       return NextResponse.json(

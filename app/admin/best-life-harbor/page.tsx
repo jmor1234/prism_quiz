@@ -5,6 +5,7 @@
 // name, email and the partner link they came from.
 
 import { useState, useEffect, useCallback } from "react";
+import { adminHeaders } from "@/lib/adminFetch";
 import {
   AdminChecking,
   AdminEmpty,
@@ -54,11 +55,10 @@ export default function BestLifeHarborAdminPage() {
 
       try {
         const url = new URL("/api/admin/best-life-harbor", window.location.origin);
-        url.searchParams.set("key", key);
         if (search) url.searchParams.set("search", search);
         else if (cursor) url.searchParams.set("cursor", cursor);
 
-        const res = await fetch(url.toString());
+        const res = await fetch(url.toString(), { headers: adminHeaders(key) });
 
         if (res.status === 401) {
           sessionStorage.removeItem("admin_password");
@@ -163,8 +163,8 @@ export default function BestLifeHarborAdminPage() {
     try {
       const response = await fetch("/api/admin/best-life-harbor/summary", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ quizId, key: savedPassword }),
+        headers: { "Content-Type": "application/json", ...adminHeaders(savedPassword) },
+        body: JSON.stringify({ quizId }),
       });
 
       if (response.status === 401) {
@@ -202,14 +202,11 @@ export default function BestLifeHarborAdminPage() {
     setError(null);
 
     try {
-      const response = await fetch(
-        `/api/admin/best-life-harbor/pdf?key=${encodeURIComponent(savedPassword)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ quizId }),
-        }
-      );
+      const response = await fetch("/api/admin/best-life-harbor/pdf", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...adminHeaders(savedPassword) },
+        body: JSON.stringify({ quizId }),
+      });
 
       if (!response.ok) {
         const errorData = await response.json();

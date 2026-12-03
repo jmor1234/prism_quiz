@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { listQuizEntries, searchQuizEntriesByName } from "@/server/quizSubmissions";
 import { getEngagementBatch } from "@/server/quizEngagement";
 import { isPrismAssessmentSlug } from "@/lib/quiz/variants";
+import { rejectUnlessAdmin } from "@/server/adminAuth";
 
 // The prism-assessment pillar lives in a separate storage namespace and has
 // its own /admin page, so it must never surface through this one.
@@ -16,30 +17,13 @@ import { isPrismAssessmentSlug } from "@/lib/quiz/variants";
  * GET /api/admin/results
  * 
  * Returns list of quiz submissions with their AI assessments.
- * Requires password authentication via `key` query parameter.
+ * Requires the admin password in the Authorization header.
  */
 export async function GET(request: NextRequest) {
-  // Check for admin password
-  const adminPassword = process.env.ADMIN_PASSWORD;
-  
-  if (!adminPassword) {
-    console.error("[Admin API] ADMIN_PASSWORD environment variable not set");
-    return NextResponse.json(
-      { error: "Admin access not configured" },
-      { status: 500 }
-    );
-  }
+  const rejected = rejectUnlessAdmin(request);
+  if (rejected) return rejected;
 
-  // Get key from query params
   const { searchParams } = new URL(request.url);
-  const providedKey = searchParams.get("key");
-
-  if (!providedKey || providedKey !== adminPassword) {
-    return NextResponse.json(
-      { error: "Unauthorized" },
-      { status: 401 }
-    );
-  }
 
   try {
     // Get limit from query params (default 100)

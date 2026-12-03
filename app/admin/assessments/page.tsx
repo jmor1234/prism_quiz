@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { ChevronRight, ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { adminHeaders } from "@/lib/adminFetch";
 import {
   AdminEmpty,
   AdminFrame,
@@ -258,11 +259,13 @@ export default function AdminAssessmentsPage() {
 
       try {
         const key = getKey();
-        const params = new URLSearchParams({ key, limit: "50" });
+        const params = new URLSearchParams({ limit: "50" });
         if (search) params.set("search", search);
         if (cursor) params.set("cursor", cursor);
 
-        const res = await fetch(`/api/admin/assessments?${params}`);
+        const res = await fetch(`/api/admin/assessments?${params}`, {
+          headers: adminHeaders(key),
+        });
 
         if (res.status === 401) {
           sessionStorage.removeItem("admin_password");

@@ -1,7 +1,7 @@
 // app/api/admin/best-life-harbor/summary/route.ts
 //
 // AI summary for a best-life-harbor conversation. Reads/writes the isolated
-// bestlife-* storage namespace. Reuses the same Sonnet 4.6 system prompt
+// bestlife-* storage namespace. Reuses the same system prompt
 // as the standard admin summary — context is variant-agnostic.
 //
 // Note: in v1 there is no chat handoff for best-life-harbor, so engagement
@@ -19,26 +19,17 @@ import {
 } from "@/server/bestLifeEngagement";
 import { getVariant } from "@/lib/quiz/variants";
 import { formatAnswers } from "@/lib/quiz/formatAnswers";
+import { rejectUnlessAdmin } from "@/server/adminAuth";
 
 export const maxDuration = 30;
 
 export async function POST(request: NextRequest) {
-  const adminPassword = process.env.ADMIN_PASSWORD;
-
-  if (!adminPassword) {
-    return NextResponse.json(
-      { error: "Admin access not configured" },
-      { status: 500 }
-    );
-  }
+  const rejected = rejectUnlessAdmin(request);
+  if (rejected) return rejected;
 
   try {
     const body = await request.json();
-    const { quizId, key } = body as { quizId?: string; key?: string };
-
-    if (!key || key !== adminPassword) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const { quizId } = body as { quizId?: string };
 
     if (!quizId || typeof quizId !== "string") {
       return NextResponse.json({ error: "quizId required" }, { status: 400 });

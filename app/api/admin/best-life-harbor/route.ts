@@ -2,7 +2,7 @@
 //
 // Admin listing for best-life-harbor submissions. Reads from the isolated
 // bestlife-* storage namespace — never touches the standard quiz storage.
-// Same ADMIN_PASSWORD auth pattern as the standard admin.
+// Same admin password check as the standard admin (server/adminAuth.ts).
 
 import { NextRequest, NextResponse } from "next/server";
 import {
@@ -10,24 +10,13 @@ import {
   searchBestLifeEntriesByName,
 } from "@/server/bestLifeSubmissions";
 import { getBestLifeEngagementBatch } from "@/server/bestLifeEngagement";
+import { rejectUnlessAdmin } from "@/server/adminAuth";
 
 export async function GET(request: NextRequest) {
-  const adminPassword = process.env.ADMIN_PASSWORD;
-
-  if (!adminPassword) {
-    console.error("[BestLife Admin] ADMIN_PASSWORD not set");
-    return NextResponse.json(
-      { error: "Admin access not configured" },
-      { status: 500 }
-    );
-  }
+  const rejected = rejectUnlessAdmin(request);
+  if (rejected) return rejected;
 
   const { searchParams } = new URL(request.url);
-  const providedKey = searchParams.get("key");
-
-  if (!providedKey || providedKey !== adminPassword) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
 
   try {
     const limitParam = searchParams.get("limit");

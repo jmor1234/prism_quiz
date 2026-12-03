@@ -7,13 +7,14 @@ import { getEngagement } from "@/server/quizEngagement";
 import { markdownToHtml } from "@/lib/pdf/markdownToHtml";
 import { generatePdf } from "@/lib/pdf/generatePdf";
 import { buildAdminPdfHtml } from "./lib/adminPdfTemplate";
+import { rejectUnlessAdmin } from "@/server/adminAuth";
 
 /**
  * Admin PDF Export API Endpoint
  *
  * Exports a quiz entry (submission + AI assessment) as a branded PDF
  *
- * Auth: Query param `key` must match ADMIN_PASSWORD env var
+ * Auth: the admin password in the Authorization header
  * Request: POST { quizId: string }
  * Response: application/pdf with Content-Disposition header
  */
@@ -22,19 +23,8 @@ export const maxDuration = 60;
 
 export async function POST(request: NextRequest) {
   try {
-    // 1. Auth check
-    const adminPassword = process.env.ADMIN_PASSWORD;
-    if (!adminPassword) {
-      console.error("[Admin PDF] ADMIN_PASSWORD not configured");
-      return Response.json({ error: "Admin not configured" }, { status: 500 });
-    }
-
-    const { searchParams } = new URL(request.url);
-    const key = searchParams.get("key");
-
-    if (!key || key !== adminPassword) {
-      return Response.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const rejected = rejectUnlessAdmin(request);
+    if (rejected) return rejected;
 
     // 2. Parse request
     const body = (await request.json()) as { quizId: string };

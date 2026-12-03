@@ -136,6 +136,10 @@ The two 307s are intentionally temporary; see the comment in next.config.ts.
                               API also defensively excludes prism-assessment submissions
 /admin/best-life-harbor       → password-protected dedicated dashboard for prism-assessment submissions
                               (same ADMIN_PASSWORD env var, isolated from /admin/results)
+
+Admin auth: the pages keep the password in sessionStorage and send it in the
+Authorization header (lib/adminFetch.ts). Every /api/admin route checks it with
+server/adminAuth.ts. It is never put in the address.
 /explore/[quizId]           → post-quiz agent chat (server component → client)
                               Standard variants only — prism-assessment has no chat handoff in v1
 /chat                       → redirect to latest thread or create new

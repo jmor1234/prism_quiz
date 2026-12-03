@@ -4,26 +4,17 @@ import { NextRequest, NextResponse } from "next/server";
 import { generateText } from "ai";
 import { anthropic } from "@ai-sdk/anthropic";
 import { getChatSession, saveChatSummary } from "@/server/chatSessions";
+import { rejectUnlessAdmin } from "@/server/adminAuth";
 
 export const maxDuration = 30;
 
 export async function POST(request: NextRequest) {
-  const adminPassword = process.env.ADMIN_PASSWORD;
-
-  if (!adminPassword) {
-    return NextResponse.json(
-      { error: "Admin access not configured" },
-      { status: 500 }
-    );
-  }
+  const rejected = rejectUnlessAdmin(request);
+  if (rejected) return rejected;
 
   try {
     const body = await request.json();
-    const { threadId, key } = body as { threadId?: string; key?: string };
-
-    if (!key || key !== adminPassword) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const { threadId } = body as { threadId?: string };
 
     if (!threadId || typeof threadId !== "string") {
       return NextResponse.json(

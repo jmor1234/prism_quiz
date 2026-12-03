@@ -11,23 +11,14 @@ import { getBestLifeEngagement } from "@/server/bestLifeEngagement";
 import { markdownToHtml } from "@/lib/pdf/markdownToHtml";
 import { generatePdf } from "@/lib/pdf/generatePdf";
 import { buildAdminPdfHtml } from "@/app/api/admin/results/pdf/lib/adminPdfTemplate";
+import { rejectUnlessAdmin } from "@/server/adminAuth";
 
 export const maxDuration = 60;
 
 export async function POST(request: NextRequest) {
   try {
-    const adminPassword = process.env.ADMIN_PASSWORD;
-    if (!adminPassword) {
-      console.error("[BestLife Admin PDF] ADMIN_PASSWORD not set");
-      return Response.json({ error: "Admin not configured" }, { status: 500 });
-    }
-
-    const { searchParams } = new URL(request.url);
-    const key = searchParams.get("key");
-
-    if (!key || key !== adminPassword) {
-      return Response.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const rejected = rejectUnlessAdmin(request);
+    if (rejected) return rejected;
 
     const body = (await request.json()) as { quizId: string };
     const { quizId } = body;
