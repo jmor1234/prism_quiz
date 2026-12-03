@@ -6,6 +6,15 @@ Live at [prism-quiz.vercel.app/quiz](https://prism-quiz.vercel.app/quiz).
 
 Prism uses this as the top of its funnel: the assessment is the free sample, and every result ends with a button to book a call.
 
+Designed and built by [Justin Morin](https://github.com/jmor1234).
+
+| | |
+|---|---|
+| ![The list of assessments](docs/screenshots/landing.png) | ![A quiz question](docs/screenshots/question.png) |
+| ![A cited assessment](docs/screenshots/result.png) | ![The chat](docs/screenshots/chat.png) |
+
+The underlined phrases in an assessment and in the chat are citations: each links to the study the sentence came from.
+
 ## What's in it
 
 | Surface | Route | What happens |
@@ -14,7 +23,7 @@ Prism uses this as the top of its funnel: the assessment is the free sample, and
 | Partner assessment | `/quiz/prism-assessment` | 38 questions with skip logic, name and email required. For partners' audiences, reached by a tagged link. Stored separately. |
 | Cold-traffic assessment | `/assessment` | 5 questions and a two-paragraph result written for people arriving from ads. One model call, no search. |
 | Chat | `/explore/{quizId}`, `/chat` | A streaming agent with the same search tools. The first continues from a quiz result. The second starts cold and keeps multiple threads. |
-| Admin | `/admin/*` | Password-protected lists of submissions, results, engagement events and chat transcripts. |
+| Admin | `/admin/*` | Password-protected lists of submissions with their answers, assessments, engagement events and chat transcripts, in three sections: condition quizzes, cold assessments and the partner assessment. |
 
 ## How an assessment is produced
 
@@ -75,6 +84,10 @@ One `VariantConfig` object defines a quiz: its questions, copy, booking link and
 
 Questions are a discriminated union of six types (slider, yes/no, multi-select, single-select, free text, yes/no with notes). Two options work on any type: `hideWhen` skips a question based on an earlier answer and fills in a value for it, and `allowUnsure` adds a third choice to yes/no questions. The 38-question partner assessment runs on the same engine as the 11-question quizzes.
 
+## Interface
+
+The public pages, the chat and the admin share one small design system, written up in `PRISM_DESIGN_SYSTEM.md`: warm neutrals around a single gold, one pill shape for buttons and answer options, and parts of a page separated by tone and space instead of lines. Step changes are CSS transitions; there is no animation library.
+
 ## Storage
 
 Upstash Redis in production. Without Redis credentials the same code writes JSON files under `storage/`, which is how it runs locally.
@@ -101,7 +114,7 @@ npm run dev
 | `ANTHROPIC_API_KEY` | Model calls |
 | `EXA_API_KEY` | Search and page contents |
 | `PRISM_BOOKING_LINK` | The link the chat gives out and the cold assessment's button |
-| `ADMIN_PASSWORD` | Admin pages |
+| `ADMIN_PASSWORD` | Admin pages, at `/admin/results`. Sent in a request header and checked by `server/adminAuth.ts` |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Optional. Without them, data goes to `storage/` |
 | `UPSTASH_ASSESSMENT_REDIS_REST_URL`, `UPSTASH_ASSESSMENT_REDIS_REST_TOKEN` | Optional, for the cold assessment |
 
@@ -129,10 +142,12 @@ app/
 components/
   site-header.tsx, wizard-shell.tsx     Shared page frame
   quiz/, assessment/, chat/             Question flow, results, conversation
+  admin/                                Admin frame and submission view
 lib/
   quiz/                                 Config types, schema builder, the 13 variants
   knowledge/                            Prism's framework files, loaded into the prompts
   pdf/                                  PDF rendering
-server/                                 Storage (Redis or files)
+server/                                 Storage (Redis or files), admin password check
 docs/architecture.md                    Full reference
+PRISM_DESIGN_SYSTEM.md                  Colors, type, components
 ```
